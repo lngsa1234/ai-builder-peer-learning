@@ -27,7 +27,7 @@ skills:
     items:
       - "Turn a fuzzy need into a clear spec"
       - "Know when to ship a quick prototype and when to slow down"
-courses: ["agent-foundations", "agentic-harness"]
+courses: ["agent-foundations", "agentic-harness", "ai-evals-in-practice"]
 sources:
   - label: "The AI Engineering Skills Map (DeepLearning.AI)"
     url: "https://www.deeplearning.ai/the-batch/the-ai-engineering-skills-map"

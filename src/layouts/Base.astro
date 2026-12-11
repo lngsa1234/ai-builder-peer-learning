@@ -2,12 +2,15 @@
 import '@fontsource-variable/inter';
 import '../styles/global.css';
 import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
+import { getCollection } from 'astro:content';
 import { url } from '../utils';
 
 interface Props { title?: string; description?: string; wide?: boolean }
 const { title, description = SITE_DESCRIPTION, wide = false } = Astro.props;
 const path = Astro.url.pathname;
 const active = (p: string) => (path.startsWith(url(p)) ? 'active' : undefined);
+const navCourses = (await getCollection('courses')).sort((a, b) => a.data.order - b.data.order);
+const inCourses = path.startsWith(url('/courses/'));
 const pageTitle = title ? `${title} · ${SITE_TITLE}` : SITE_TITLE;
 ---
 <!doctype html>
@@ -31,11 +34,19 @@ const pageTitle = title ? `${title} · ${SITE_TITLE}` : SITE_TITLE;
         </a>
         <nav>
           <a href={url('/notes/')} class={active('/notes/')}>Notes</a>
-          <a href={url('/courses/agent-foundations/')} class={active('/courses/agent-foundations/')}>Agent Foundations</a>
-          <a href={url('/courses/agentic-harness/')} class={active('/courses/agentic-harness/')}>Agentic Harness</a>
-          <a href={url('/courses/personal-agent/')} class={active('/courses/personal-agent/')}>Personal Agent</a>
+          <details class:list={['nav-menu', { active: inCourses }]}>
+            <summary>Courses <span aria-hidden="true">▾</span></summary>
+            <div class="menu">
+              {navCourses.map((c) => (
+                <a href={url(`/courses/${c.id}/`)} class={active(`/courses/${c.id}/`)}>
+                  <strong>{c.data.title}</strong>
+                  <span>{c.data.weeks.filter((w) => w.kind === 'week').length} weeks · {({ planned: 'Planned', 'in-progress': 'In progress', done: 'Completed' })[c.data.status]}</span>
+                </a>
+              ))}
+              <a href={url('/courses/')} class="all">All courses →</a>
+            </div>
+          </details>
           <a href={url('/jobs/')} class={active('/jobs/')}>AI Jobs</a>
-          <a href={url('/courses/')} class={path === url('/courses/') ? 'active' : undefined}>Courses</a>
           <a href={url('/about/')} class={active('/about/')}>About</a>
         </nav>
       </div>
@@ -44,5 +55,11 @@ const pageTitle = title ? `${title} · ${SITE_TITLE}` : SITE_TITLE;
     <footer class="site-footer">
       <div class="container">© {new Date().getFullYear()} {SITE_TITLE} · <a href={url('/rss.xml')}>RSS</a></div>
     </footer>
+    <script>
+      // Close the Courses menu when clicking elsewhere or pressing Escape.
+      const menu = document.querySelector<HTMLDetailsElement>('details.nav-menu');
+      document.addEventListener('click', (e) => { if (menu && !menu.contains(e.target as Node)) menu.open = false; });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu) menu.open = false; });
+    </script>
   </body>
 </html>

@@ -3,6 +3,7 @@ title: "Personal Agent"
 description: "Build an agent that works for you: one that knows your context, connects to your apps, remembers your preferences, and handles everyday tasks safely."
 url: "https://ai-builder-peer-learning.vercel.app/courses/personal-agent/"
 started: 2026-12-11
+order: 4
 status: planned
 
 weeks:

@@ -24,6 +24,7 @@ const courses = defineCollection({
     source: z.string().optional(), // e.g. "YouTube"
     started: z.coerce.date().optional(),
     status: z.enum(['planned', 'in-progress', 'done']).default('in-progress'),
+    order: z.number().default(99), // position in menus and the Courses page
     weeks: z
       .array(
         z.object({

@@ -4,6 +4,7 @@ description: "Learning how to build the harness around a model: the loop, tools,
 url: "https://www.youtube.com/watch?v=ZELPNFXJ4_o"
 source: "YouTube"
 started: 2026-12-11
+order: 2
 status: in-progress
 
 # Each week is one section on the page. Copy a week block to add Week 3, etc.

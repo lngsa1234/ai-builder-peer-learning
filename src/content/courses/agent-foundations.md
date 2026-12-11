@@ -3,6 +3,7 @@ title: "Agent Foundations"
 description: "The building blocks every agent is made of: calling LLMs, managing context and memory, retrieval, tools, and the agent loop."
 url: "https://ai-builder-peer-learning.vercel.app/courses/agent-foundations/"
 started: 2026-12-11
+order: 1
 status: planned
 
 # Add videos to a week with:

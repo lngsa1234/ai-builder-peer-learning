@@ -26,7 +26,7 @@ skills:
     items:
       - "Turn a customer problem into a proof of concept in days"
       - "Stay hands-on and fix issues as they come up"
-courses: ["agent-foundations", "agentic-harness", "personal-agent"]
+courses: ["agent-foundations", "agentic-harness", "personal-agent", "ai-evals-in-practice"]
 sources:
   - label: "Why the forward deployed engineer is tech's hottest job (The New Stack)"
     url: "https://thenewstack.io/why-the-forward-deployed-engineer-is-techs-hottest-job/"

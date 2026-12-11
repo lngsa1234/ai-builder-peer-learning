@@ -2,18 +2,25 @@
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { url } from '../../utils';
-const courses = (await getCollection('courses')).sort((a, b) => a.data.title.localeCompare(b.data.title));
+const courses = (await getCollection('courses')).sort((a, b) => a.data.order - b.data.order);
+const statusLabel = { planned: 'Planned', 'in-progress': 'In progress', done: 'Completed' };
 ---
-<Base title="Courses">
-  <h1>Courses</h1>
-  <p class="muted">Courses I'm taking, with my notes from each.</p>
-  <ul class="note-list">
+<Base title="Courses" wide>
+  <section class="hero">
+    <div class="eyebrow">Learning paths</div>
+    <h1>Courses</h1>
+    <p>Week-by-week plans with the videos, courses, and projects I'm using to learn.</p>
+  </section>
+  <div class="course-grid">
     {courses.map((c) => (
-      <li>
-        <a href={url(`/courses/${c.id}/`)}>{c.data.title}</a>
-        <span class="badge">{c.data.status}</span>
+      <a class="course-card" href={url(`/courses/${c.id}/`)}>
+        <h2>{c.data.title}</h2>
         <p>{c.data.description}</p>
-      </li>
+        <div class="chips">
+          <span class="chip"><span class={`dot ${c.data.status}`}></span>{statusLabel[c.data.status]}</span>
+          <span class="chip">{c.data.weeks.filter((w) => w.kind === 'week').length} weeks</span>
+        </div>
+      </a>
     ))}
-  </ul>
+  </div>
 </Base>
