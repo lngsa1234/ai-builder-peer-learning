@@ -22,9 +22,9 @@ weeks:
   - title: "Week 2: Practice by building a file organizer agent"
     goal: "Build an agent that tidies a messy Downloads folder, then make it safe and give it memory."
     video:
-      title: "Watch Andrew Ng's course"
+      title: "Agent Harness Engineering"
       url: "https://www.deeplearning.ai/short-courses/agent-harness-engineering/"
-      source: "on DeepLearning.AI (free account)"
+      source: "Andrew Ng · DeepLearning.AI · free account"
     learn:
       - "How an agent harness wraps an LLM in code that calls it in a loop, letting it decide which tool to call or action to take next."
       - "Add guardrails that block reads of sensitive files, redact API keys before the LLM sees them, and ask for your approval before moving confidential files."
@@ -47,5 +47,4 @@ weeks:
         length: "13 min"
 ---
 
-A two-week plan: learn the ideas first, then build something real with them.
-To add a note to this course, set `course: agentic-harness` in the note's front matter.
+

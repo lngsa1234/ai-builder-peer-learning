@@ -12,53 +12,105 @@ const { course } = Astro.props;
 const { Content } = await render(course);
 const notes = (await getNotes()).filter((n) => n.data.course === course.id);
 const youtubeId = (u: string) => u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{11})/)?.[1];
+const { weeks } = course.data;
+const videoCount = weeks.reduce((n, w) => n + w.lessons.length + (w.video && youtubeId(w.video.url) ? 1 : 0), 0);
+const statusLabel = { planned: 'Planned', 'in-progress': 'In progress', done: 'Completed' }[course.data.status];
+const pad = (n: number) => String(n).padStart(2, '0');
+const shortTitle = (t: string) => t.replace(/^Week\s*\d+\s*[:\-–]\s*/i, '');
 ---
-<Base title={course.data.title} description={course.data.description}>
-  <article class="prose">
+<Base title={course.data.title} description={course.data.description} wide>
+  <section class="course-hero">
+    <div class="eyebrow">Course</div>
     <h1>{course.data.title}</h1>
-    <p class="meta"><span class="badge">{course.data.status}</span></p>
-    <p>{course.data.description}</p>
-    <Content />
+    <p class="lede">{course.data.description}</p>
+    <div class="chips">
+      <span class="chip"><span class="dot"></span>{statusLabel}</span>
+      {weeks.length > 0 && <span class="chip">{weeks.length} weeks</span>}
+      {videoCount > 0 && <span class="chip">{videoCount} videos</span>}
+    </div>
+    {weeks.length > 1 && (
+      <nav class="week-jump" aria-label="Weeks">
+        {weeks.map((w, i) => <a href={`#week-${i + 1}`}><b>Week {i + 1}</b> {shortTitle(w.title)}</a>)}
+      </nav>
+    )}
+  </section>
 
-    {course.data.weeks.map((week) => {
+  <div class="prose"><Content /></div>
+
+  <div class="weeks">
+    {weeks.map((week, i) => {
       const yt = week.video && youtubeId(week.video.url);
       return (
-        <section class="week">
-          <h2>{week.title}</h2>
-          {week.goal && <p class="muted">{week.goal}</p>}
-          {week.video && (
-            <>
-              {!yt && (
-                <p><a class="button" href={week.video.url} target="_blank" rel="noopener">{week.video.title} ↗</a>
-                {week.video.source && <span class="muted small"> {week.video.source}</span>}</p>
-              )}
-              {yt && (
-                <div class="video">
-                  <iframe src={`https://www.youtube-nocookie.com/embed/${yt}`} title={week.video.title} loading="lazy"
-                    allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-                </div>
-              )}
-            </>
+        <section class="week" id={`week-${i + 1}`}>
+          <div class="week-head">
+            <div class="week-num"><div><small>WEEK</small><span>{pad(i + 1)}</span></div></div>
+            <div>
+              <h2>{shortTitle(week.title)}</h2>
+              {week.goal && <p>{week.goal}</p>}
+            </div>
+          </div>
+
+          {week.video && yt && (
+            <a class="video" href={week.video.url} target="_blank" rel="noopener"
+              style={`background-image: linear-gradient(135deg, rgb(30 27 75 / 0.55), rgb(76 29 149 / 0.45)), url(https://i.ytimg.com/vi/${yt}/hqdefault.jpg)`}
+              data-yt={yt} data-title={week.video.title}>
+              <span class="play" aria-hidden="true">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="#18181b"><path d="M8 5v14l11-7z"/></svg>
+              </span>
+              <span class="caption">
+                <strong>{week.video.title}</strong>
+                {week.video.source && <span>{week.video.source}</span>}
+              </span>
+            </a>
           )}
+
+          {week.video && !yt && (
+            <div class="course-cta">
+              <div>
+                <strong>{week.video.title}</strong>
+                {week.video.source && <p>{week.video.source}</p>}
+              </div>
+              <a class="button" href={week.video.url} target="_blank" rel="noopener">Watch on DeepLearning.AI ↗</a>
+            </div>
+          )}
+
           {week.lessons.length > 0 && (
             <>
-              <h3>Videos</h3>
-              <ol>
-                {week.lessons.map((l) => (
-                  <li><a href={l.url} target="_blank" rel="noopener">{l.title} ↗</a>{l.length && <span class="muted"> · {l.length}</span>}</li>
+              <h3 class="section-label">Videos</h3>
+              <ol class="lessons">
+                {week.lessons.map((l, j) => (
+                  <li>
+                    <a href={l.url} target="_blank" rel="noopener">
+                      <span class="n">{j + 1}</span>
+                      <span class="t">{l.title}</span>
+                      {l.length && <span class="d">{l.length}</span>}
+                      <span class="arrow" aria-hidden="true">↗</span>
+                    </a>
+                  </li>
                 ))}
               </ol>
             </>
           )}
+
           {week.learn.length > 0 && (
             <>
-              <h3>What you'll learn</h3>
-              <ul>{week.learn.map((item) => <li>{item}</li>)}</ul>
+              <h3 class="section-label">What you'll learn</h3>
+              <ul class="learn">
+                {week.learn.map((item) => (
+                  <li>
+                    <span class="check" aria-hidden="true">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
+                    </span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
             </>
           )}
+
           {week.useCases.length > 0 && (
             <>
-              <h3>Use cases</h3>
+              <h3 class="section-label">Use cases</h3>
               <div class="cards">
                 {week.useCases.map((u) => (
                   <div class="card">
@@ -73,7 +125,25 @@ const youtubeId = (u: string) => u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/
         </section>
       );
     })}
-  </article>
-  <h2>My notes</h2>
-  {notes.length ? <NoteList notes={notes} /> : <p class="muted">No notes yet.</p>}
+  </div>
+
+  <section class="course-notes">
+    <h2>My notes</h2>
+    {notes.length ? <NoteList notes={notes} /> : <p class="muted">No notes yet.</p>}
+  </section>
 </Base>
+
+<script>
+  // Click-to-play: swap the thumbnail for the YouTube player in place.
+  document.querySelectorAll<HTMLAnchorElement>('a.video[data-yt]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      const iframe = document.createElement('iframe');
+      iframe.src = `https://www.youtube-nocookie.com/embed/${el.dataset.yt}?autoplay=1`;
+      iframe.title = el.dataset.title ?? 'Video';
+      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+      iframe.allowFullscreen = true;
+      el.replaceChildren(iframe);
+    });
+  });
+</script>

@@ -1,10 +1,13 @@
 ---
+import '@fontsource-variable/inter';
 import '../styles/global.css';
 import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
 import { url } from '../utils';
 
-interface Props { title?: string; description?: string }
-const { title, description = SITE_DESCRIPTION } = Astro.props;
+interface Props { title?: string; description?: string; wide?: boolean }
+const { title, description = SITE_DESCRIPTION, wide = false } = Astro.props;
+const path = Astro.url.pathname;
+const active = (p: string) => (path.startsWith(url(p)) ? 'active' : undefined);
 const pageTitle = title ? `${title} · ${SITE_TITLE}` : SITE_TITLE;
 ---
 <!doctype html>
@@ -21,17 +24,23 @@ const pageTitle = title ? `${title} · ${SITE_TITLE}` : SITE_TITLE;
   </head>
   <body>
     <header class="site-header">
-      <a class="brand" href={url('/')}>{SITE_TITLE}</a>
-      <nav>
-        <a href={url('/notes/')}>Notes</a>
-        <a href={url('/courses/agentic-harness/')}>Agentic Harness</a>
-        <a href={url('/courses/')}>Courses</a>
-        <a href={url('/tags/')}>Tags</a>
-        <a href={url('/about/')}>About</a>
-        <a href={url('/rss.xml')}>RSS</a>
-      </nav>
+      <div class="container header-inner">
+        <a class="brand" href={url('/')}>
+          <span class="brand-mark" aria-hidden="true">AI</span>
+          <span>{SITE_TITLE}</span>
+        </a>
+        <nav>
+          <a href={url('/notes/')} class={active('/notes/')}>Notes</a>
+          <a href={url('/courses/agentic-harness/')} class={active('/courses/agentic-harness/')}>Agentic Harness</a>
+          <a href={url('/courses/')} class={path === url('/courses/') ? 'active' : undefined}>Courses</a>
+          <a href={url('/tags/')} class={active('/tags/')}>Tags</a>
+          <a href={url('/about/')} class={active('/about/')}>About</a>
+        </nav>
+      </div>
     </header>
-    <main><slot /></main>
-    <footer class="site-footer">© {new Date().getFullYear()} {SITE_TITLE}</footer>
+    <main class:list={['container', { wide }]}><slot /></main>
+    <footer class="site-footer">
+      <div class="container">© {new Date().getFullYear()} {SITE_TITLE} · <a href={url('/rss.xml')}>RSS</a></div>
+    </footer>
   </body>
 </html>
