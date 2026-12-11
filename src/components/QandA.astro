@@ -1,41 +1,11 @@
 ---
-import { GISCUS } from '../consts';
-interface Props { term: string; title: string }
-const { term, title } = Astro.props;
-const ready = Boolean(GISCUS.categoryId);
-const newDiscussion = `https://github.com/${GISCUS.repo}/discussions/new?category=q-a&title=${encodeURIComponent(term)}`;
+import { QA_URL } from '../consts';
+interface Props { title: string }
+const { title } = Astro.props;
 ---
 <section class="qa" id="qa">
-  <div class="qa-head">
-    <div>
-      <div class="eyebrow">Q&amp;A</div>
-      <h2>Questions about {title}?</h2>
-      <p class="muted">Ask anything about this course, or help answer someone else's question. You'll sign in with GitHub to post.</p>
-    </div>
-  </div>
-  {ready ? (
-    <div class="giscus-wrap">
-      <script
-        is:inline
-        src="https://giscus.app/client.js"
-        data-repo={GISCUS.repo}
-        data-repo-id={GISCUS.repoId}
-        data-category={GISCUS.category}
-        data-category-id={GISCUS.categoryId}
-        data-mapping="specific"
-        data-term={term}
-        data-strict="1"
-        data-reactions-enabled="1"
-        data-emit-metadata="0"
-        data-input-position="top"
-        data-theme="preferred_color_scheme"
-        data-lang="en"
-        data-loading="lazy"
-        crossorigin="anonymous"
-        async
-      ></script>
-    </div>
-  ) : (
-    <p><a class="button" href={newDiscussion} target="_blank" rel="noopener">Ask a question on GitHub ↗</a></p>
-  )}
+  <div class="eyebrow">Q&amp;A</div>
+  <h2>Questions about {title}?</h2>
+  <p class="muted">Ask anything about this course, or help answer someone else's question, in the CircleW AI community. Mention "{title}" so others know which course you're asking about.</p>
+  <p><a class="button" href={QA_URL} target="_blank" rel="noopener">Ask in the CircleW AI community ↗</a></p>
 </section>
