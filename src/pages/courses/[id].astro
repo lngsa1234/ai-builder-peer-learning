@@ -26,8 +26,8 @@ const shortTitle = (t: string) => t.replace(/^Week\s*\d+\s*[:\-–]\s*/i, '');
     <p class="lede">{course.data.description}</p>
     <div class="chips">
       <span class="chip"><span class={`dot ${course.data.status}`}></span>{statusLabel}</span>
-      {weeks.length > 0 && <span class="chip">{weeks.length} weeks</span>}
-      {videoCount > 0 && <span class="chip">{videoCount} videos</span>}
+      {weeks.length > 0 && <span class="chip">{weeks.length} {weeks.length === 1 ? "week" : "weeks"}</span>}
+      {videoCount > 0 && <span class="chip">{videoCount} {videoCount === 1 ? "video" : "videos"}</span>}
     </div>
     {weeks.length > 1 && (
       <nav class="week-jump" aria-label="Weeks">
