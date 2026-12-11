@@ -13,7 +13,8 @@ const { Content } = await render(course);
 const notes = (await getNotes()).filter((n) => n.data.course === course.id);
 const youtubeId = (u: string) => u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{11})/)?.[1];
 const { weeks } = course.data;
-const videoCount = weeks.reduce((n, w) => n + w.lessons.length + (w.video && youtubeId(w.video.url) ? 1 : 0), 0);
+const allVideos = (w: (typeof weeks)[number]) => [...(w.video ? [w.video] : []), ...w.videos];
+const videoCount = weeks.reduce((n, w) => n + w.lessons.length + allVideos(w).filter((v) => youtubeId(v.url)).length, 0);
 const statusLabel = { planned: 'Planned', 'in-progress': 'In progress', done: 'Completed' }[course.data.status];
 const pad = (n: number) => String(n).padStart(2, '0');
 const shortTitle = (t: string) => t.replace(/^Week\s*\d+\s*[:\-–]\s*/i, '');
@@ -50,18 +51,25 @@ const shortTitle = (t: string) => t.replace(/^Week\s*\d+\s*[:\-–]\s*/i, '');
             </div>
           </div>
 
-          {week.video && yt && (
-            <a class="video" href={week.video.url} target="_blank" rel="noopener"
-              style={`background-image: linear-gradient(135deg, rgb(30 27 75 / 0.55), rgb(76 29 149 / 0.45)), url(https://i.ytimg.com/vi/${yt}/hqdefault.jpg)`}
-              data-yt={yt} data-title={week.video.title}>
-              <span class="play" aria-hidden="true">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="#18181b"><path d="M8 5v14l11-7z"/></svg>
-              </span>
-              <span class="caption">
-                <strong>{week.video.title}</strong>
-                {week.video.source && <span>{week.video.source}</span>}
-              </span>
-            </a>
+          {allVideos(week).filter((v) => youtubeId(v.url)).length > 0 && (
+            <div class="video-stack">
+              {allVideos(week).filter((v) => youtubeId(v.url)).map((v) => {
+                const id = youtubeId(v.url);
+                return (
+                  <a class="video" href={v.url} target="_blank" rel="noopener"
+                    style={`background-image: linear-gradient(135deg, rgb(30 27 75 / 0.55), rgb(76 29 149 / 0.45)), url(https://i.ytimg.com/vi/${id}/hqdefault.jpg)`}
+                    data-yt={id} data-title={v.title}>
+                    <span class="play" aria-hidden="true">
+                      <svg width="26" height="26" viewBox="0 0 24 24" fill="#18181b"><path d="M8 5v14l11-7z"/></svg>
+                    </span>
+                    <span class="caption">
+                      <strong>{v.title}</strong>
+                      {v.source && <span>{v.source}</span>}
+                    </span>
+                  </a>
+                );
+              })}
+            </div>
           )}
 
           {week.video && !yt && (

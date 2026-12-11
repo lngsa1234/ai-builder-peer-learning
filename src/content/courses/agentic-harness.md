@@ -14,10 +14,15 @@ weeks:
       title: "AI Model vs Agentic Harness: What Actually Drives AI"
       url: "https://www.youtube.com/watch?v=ZELPNFXJ4_o"
       source: "Martin Keen, IBM Technology (YouTube)"
+    videos:
+      - title: "Smarter Models Killed the Harness. Here's What's Left"
+        url: "https://www.youtube.com/watch?v=7Y4sbZgBdnc"
+        source: "Jediah Katz · AI Engineer (YouTube)"
     learn:
       - "The difference between an AI model and the agentic harness around it."
       - "The parts of a harness: tools, memory, and the loop that calls the model."
       - "Why the harness, not just the model, drives how well an agent performs."
+      - "As models get smarter, what the harness still has to handle: infrastructure, trust and security, and efficiency."
 
   - title: "Week 2: Practice by building a file organizer agent"
     goal: "Build an agent that tidies a messy Downloads folder, then make it safe and give it memory."

@@ -239,3 +239,5 @@ main.wide { max-width: 56rem; }
   .lessons a { padding: 0.75rem 0.85rem; gap: 0.7rem; }
   .lessons .arrow { display: none; }
 }
+
+.video-stack { display: grid; gap: 1rem; }
