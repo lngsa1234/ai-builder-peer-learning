@@ -23,8 +23,8 @@ weeks:
       - "Chunk documents, create embeddings, and search a vector store."
       - "Improve answers with better retrieval, and check that responses are grounded in the sources."
 
-  - title: "Week 3: Tool calling, MCP, and skills"
-    goal: "Let a model take actions by calling tools, connect it to other systems with MCP, and know when to reach for skills instead."
+  - title: "Week 3: Tool calling, MCP, and connectors"
+    goal: "Let a model take actions by calling tools, and connect it to other apps and data with MCP and connectors."
     video:
       title: "MCP vs API: Simplifying AI Agent Integration with External Data"
       url: "https://www.youtube.com/watch?v=7j1t3UZA1TY"
