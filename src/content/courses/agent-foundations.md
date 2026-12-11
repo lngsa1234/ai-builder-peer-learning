@@ -33,15 +33,19 @@ weeks:
   - title: "Week 4: Agent loop and harness"
     goal: "Put it all together into an agent that plans, acts, and checks its own work."
     video:
-      title: "How We Build Effective Agents"
-      url: "https://www.youtube.com/watch?v=D7_ipDqhtwk"
-      source: "Barry Zhang, Anthropic · AI Engineer (YouTube)"
+      title: "Let's Build an Agent from Scratch"
+      url: "https://www.youtube.com/watch?v=xzXdLRUyjUg"
+      source: "Kam Lasater, Manufactured · AI Engineer (YouTube)"
     videos:
+      - title: "How We Build Effective Agents"
+        url: "https://www.youtube.com/watch?v=D7_ipDqhtwk"
+        source: "Barry Zhang, Anthropic · AI Engineer (YouTube)"
       - title: "Don't Build Agents, Build Skills Instead"
         url: "https://www.youtube.com/watch?v=CEvIs9y1uog"
         source: "Barry Zhang & Mahesh Murag, Anthropic · AI Engineer (YouTube)"
     learn:
       - "The agent loop: call the model, run tools, observe results, and repeat until the task is done."
+      - "Build one from scratch: add tools, a judge that checks the task is done, and a to-do list for planning."
       - "The harness around the loop: guardrails, memory, error handling, and stopping conditions."
       - "When an agent is the right choice versus a simpler workflow, and why to keep agents simple."
       - "Skills: package domain know-how that an agent loads only when it needs it, so one agent can work across many domains."

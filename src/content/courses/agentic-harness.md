@@ -63,19 +63,7 @@ weeks:
       - "How to measure whether the harness is actually working."
       - "What it looks like to build the platform with Claude Code, which wrote most of its code."
 
-  - title: "Week 4: Build an agent from scratch"
-    goal: "Write a small agent yourself, adding one harness piece at a time, so every part of the loop makes sense."
-    video:
-      title: "Let's Build an Agent from Scratch"
-      url: "https://www.youtube.com/watch?v=xzXdLRUyjUg"
-      source: "Kam Lasater, Manufactured · AI Engineer (YouTube)"
-    learn:
-      - "Start from a plain model call and turn it into an agent loop."
-      - "Add a tool the model can request while your code runs it, including several tool calls at once."
-      - "Use a second model as a judge to check whether the task is really done."
-      - "Give the agent a to-do list for planning and memory, and cap how many times the loop can run."
-
-  - title: "Week 5: Multi-agent systems"
+  - title: "Week 4: Multi-agent systems"
     goal: "Learn how to split work across several agents in a way that holds up in production."
     video:
       title: "The Multi-Agent Architecture That Actually Ships"
