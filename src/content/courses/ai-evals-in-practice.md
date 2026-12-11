@@ -34,10 +34,15 @@ weeks:
 
   - title: "Week 4: Evaluate agents"
     goal: "Go beyond the final answer and check every step an agent takes."
+    video:
+      title: "Building Closed-Loop Evals for a Multimodal Agent at Scale"
+      url: "https://www.youtube.com/watch?v=31GUkCBD-Uc"
+      source: "Soumya Gupta & Jai Chopra, Uber · AI Engineer (YouTube)"
     learn:
       - "Use traces to see each model call and tool call an agent made."
       - "Check tool choice, step order, and whether the task was really completed."
       - "Compare versions on the same cases, and turn failures into regression tests."
+      - "Close the loop: combine offline tests with live production signals, and watch for reward hacking."
 
   - title: "Final project: Evaluate one of your agents"
     kind: final
