@@ -30,27 +30,17 @@ or keep them next to the note and use a relative path (`./diagram.png`).
 
 ## Add a course
 
-Create `src/content/courses/<course-id>.md`:
+Create `src/content/courses/<course-id>.md`. Copy `agentic-harness.md` as a starting point:
+the course has a title, description, main `url`, and a list of `weeks`. Each week can have:
 
-```md
----
-title: "Agentic Harness"
-description: "What the course covers."
-url: "https://www.youtube.com/watch?v=..."   # link to the course page
-source: "YouTube"
-status: in-progress                          # planned | in-progress | done
-useCases:                                    # optional, shown as cards
-  - title: "File organizer agent"
-    description: "What it does."
-    source: "Who/where it's from"
-    url: "https://..."                         # optional link
----
+- `title`, `goal`
+- `video`: `title`, `url`, `source` (YouTube links are embedded on the page)
+- `learn`: "What you'll learn" bullets
+- `lessons`: list of `title`, `url`, `length`
+- `useCases`: cards with `title`, `description`, `source`, `url`
 
-Optional intro text.
-```
-
-It appears at `/courses/<course-id>/` with a button to the course. To attach a note to it,
-add `course: <course-id>` to the note's front matter.
+It appears at `/courses/<course-id>/`. To attach a note to it, add `course: <course-id>`
+to the note's front matter.
 
 ## Run locally
 

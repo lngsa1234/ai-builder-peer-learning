@@ -46,3 +46,6 @@ main { padding: 2rem 0 3rem; }
 .card h3 { margin: 0 0 0.5rem; font-size: 1.05rem; }
 .card p { margin: 0 0 0.5rem; }
 .small { font-size: 0.85rem; }
+.week { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 2px solid var(--border); }
+.week h2 { margin-top: 0; }
+.card h4 { margin: 0 0 0.5rem; font-size: 1.05rem; }

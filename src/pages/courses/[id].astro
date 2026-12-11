@@ -11,64 +11,70 @@ export async function getStaticPaths() {
 const { course } = Astro.props;
 const { Content } = await render(course);
 const notes = (await getNotes()).filter((n) => n.data.course === course.id);
-const yt = course.data.url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{11})/)?.[1];
+const youtubeId = (u: string) => u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{11})/)?.[1];
 ---
 <Base title={course.data.title} description={course.data.description}>
   <article class="prose">
     <h1>{course.data.title}</h1>
     <p class="meta"><span class="badge">{course.data.status}</span></p>
     <p>{course.data.description}</p>
-    <p class="course-link">
-      <strong>{yt ? 'YouTube' : 'Course'} link:</strong>
-      <a href={course.data.url} target="_blank" rel="noopener">{course.data.url}</a>
-    </p>
-    {course.data.links.map((l) => (
-      <p class="course-link"><strong>{l.label}:</strong> <a href={l.url} target="_blank" rel="noopener">{l.url}</a></p>
-    ))}
-    {course.data.learn.length > 0 && (
-      <>
-        <h2>What you'll learn</h2>
-        <ul>{course.data.learn.map((item) => <li>{item}</li>)}</ul>
-      </>
-    )}
-    {yt && (
-      <div class="video">
-        <iframe
-          src={`https://www.youtube-nocookie.com/embed/${yt}`}
-          title={course.data.title}
-          loading="lazy"
-          allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          allowfullscreen
-        ></iframe>
-      </div>
-    )}
-    <p><a class="button" href={course.data.url} target="_blank" rel="noopener">Watch{course.data.source && ` on ${course.data.source}`} ↗</a></p>
-    {course.data.lessons.length > 0 && (
-      <>
-        <h2>Course videos</h2>
-        <ol>
-          {course.data.lessons.map((l) => (
-            <li><a href={l.url} target="_blank" rel="noopener">{l.title} ↗</a>{l.length && <span class="muted"> · {l.length}</span>}</li>
-          ))}
-        </ol>
-      </>
-    )}
     <Content />
+
+    {course.data.weeks.map((week) => {
+      const yt = week.video && youtubeId(week.video.url);
+      return (
+        <section class="week">
+          <h2>{week.title}</h2>
+          {week.goal && <p class="muted">{week.goal}</p>}
+          {week.video && (
+            <>
+              <p class="course-link">
+                <strong>Video:</strong> <a href={week.video.url} target="_blank" rel="noopener">{week.video.title} ↗</a>
+                {week.video.source && <span class="muted"> · {week.video.source}</span>}
+                <br /><a href={week.video.url} target="_blank" rel="noopener">{week.video.url}</a>
+              </p>
+              {yt && (
+                <div class="video">
+                  <iframe src={`https://www.youtube-nocookie.com/embed/${yt}`} title={week.video.title} loading="lazy"
+                    allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                </div>
+              )}
+            </>
+          )}
+          {week.learn.length > 0 && (
+            <>
+              <h3>What you'll learn</h3>
+              <ul>{week.learn.map((item) => <li>{item}</li>)}</ul>
+            </>
+          )}
+          {week.lessons.length > 0 && (
+            <>
+              <h3>Videos</h3>
+              <ol>
+                {week.lessons.map((l) => (
+                  <li><a href={l.url} target="_blank" rel="noopener">{l.title} ↗</a>{l.length && <span class="muted"> · {l.length}</span>}</li>
+                ))}
+              </ol>
+            </>
+          )}
+          {week.useCases.length > 0 && (
+            <>
+              <h3>Use cases</h3>
+              <div class="cards">
+                {week.useCases.map((u) => (
+                  <div class="card">
+                    <h4>{u.url ? <a href={u.url} target="_blank" rel="noopener">{u.title} ↗</a> : u.title}</h4>
+                    <p>{u.description}</p>
+                    {u.source && <p class="muted small">Source: {u.source}</p>}
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+        </section>
+      );
+    })}
   </article>
-  {course.data.useCases.length > 0 && (
-    <section>
-      <h2>Use cases</h2>
-      <div class="cards">
-        {course.data.useCases.map((u) => (
-          <div class="card">
-            <h3>{u.url ? <a href={u.url} target="_blank" rel="noopener">{u.title} ↗</a> : u.title}</h3>
-            <p>{u.description}</p>
-            {u.source && <p class="muted small">Source: {u.source}</p>}
-          </div>
-        ))}
-      </div>
-    </section>
-  )}
   <h2>My notes</h2>
   {notes.length ? <NoteList notes={notes} /> : <p class="muted">No notes yet.</p>}
 </Base>

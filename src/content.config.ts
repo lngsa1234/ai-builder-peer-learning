@@ -24,18 +24,26 @@ const courses = defineCollection({
     source: z.string().optional(), // e.g. "YouTube"
     started: z.coerce.date().optional(),
     status: z.enum(['planned', 'in-progress', 'done']).default('in-progress'),
-    links: z.array(z.object({ label: z.string(), url: z.string().url() })).default([]),
-    learn: z.array(z.string()).default([]), // "What you'll learn" bullets
-    lessons: z
-      .array(z.object({ title: z.string(), url: z.string().url(), length: z.string().optional() }))
-      .default([]),
-    useCases: z
+    weeks: z
       .array(
         z.object({
-          title: z.string(),
-          description: z.string(),
-          source: z.string().optional(), // who/where it comes from
-          url: z.string().url().optional(),
+          title: z.string(), // e.g. "Week 1: Learn the concepts"
+          goal: z.string().optional(),
+          video: z.object({ title: z.string(), url: z.string().url(), source: z.string().optional() }).optional(),
+          learn: z.array(z.string()).default([]), // "What you'll learn"
+          lessons: z
+            .array(z.object({ title: z.string(), url: z.string().url(), length: z.string().optional() }))
+            .default([]),
+          useCases: z
+            .array(
+              z.object({
+                title: z.string(),
+                description: z.string(),
+                source: z.string().optional(),
+                url: z.string().url().optional(),
+              }),
+            )
+            .default([]),
         }),
       )
       .default([]),
