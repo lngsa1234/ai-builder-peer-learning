@@ -63,16 +63,29 @@ weeks:
       - "How to measure whether the harness is actually working."
       - "What it looks like to build the platform with Claude Code, which wrote most of its code."
 
-  - title: "Week 4: Build always-on agents"
-    goal: "See how a proactive, always-on agent is built, from the product down to its infrastructure and harness."
+  - title: "Week 4: Build an agent from scratch"
+    goal: "Write a small agent yourself, adding one harness piece at a time, so every part of the loop makes sense."
     video:
-      title: "Stanford CS146S: How always-on agents work"
-      url: "https://www.youtube.com/watch?v=L1OBRtfPS34"
-      source: "Stanford CS146S · leerob (YouTube)"
+      title: "Let's Build an Agent from Scratch"
+      url: "https://www.youtube.com/watch?v=xzXdLRUyjUg"
+      source: "Kam Lasater, Manufactured · AI Engineer (YouTube)"
     learn:
-      - "What makes an always-on, proactive agent different from one that waits for a prompt."
-      - "The product decisions behind Grok Bot."
-      - "The infrastructure and harness details that keep an agent running all the time."
+      - "Start from a plain model call and turn it into an agent loop."
+      - "Add a tool the model can request while your code runs it, including several tool calls at once."
+      - "Use a second model as a judge to check whether the task is really done."
+      - "Give the agent a to-do list for planning and memory, and cap how many times the loop can run."
+
+  - title: "Week 5: Multi-agent systems"
+    goal: "Learn how to split work across several agents in a way that holds up in production."
+    video:
+      title: "The Multi-Agent Architecture That Actually Ships"
+      url: "https://www.youtube.com/watch?v=ow1we5PzK-o"
+      source: "Luke Alvoeiro, Factory · AI Engineer (YouTube)"
+    learn:
+      - "Five common multi-agent strategies and how to combine them."
+      - "A three-role design: an orchestrator, workers, and validators that check the work."
+      - "Keep quality and context across agents with validation contracts and structured handoffs."
+      - "Why running agents one after another can beat running them in parallel, and how to pick a model for each role."
 ---
 
 
