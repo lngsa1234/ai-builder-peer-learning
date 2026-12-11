@@ -25,10 +25,15 @@ weeks:
 
   - title: "Week 3: Tool calling and MCP"
     goal: "Let a model take actions by calling tools, and connect it to other systems with MCP."
+    video:
+      title: "MCP vs API: Simplifying AI Agent Integration with External Data"
+      url: "https://www.youtube.com/watch?v=7j1t3UZA1TY"
+      source: "Martin Keen · IBM Technology (YouTube)"
     learn:
       - "Define tools with clear names, descriptions, and input schemas the model can follow."
       - "Handle the tool-call cycle: the model requests a call, your code runs it, and the result goes back to the model."
       - "Use the Model Context Protocol (MCP) to connect agents to tools and data through a standard interface."
+      - "How MCP compares with traditional APIs, including how agents discover available tools at runtime."
 
   - title: "Week 4: Agent loop and skills"
     goal: "Put it all together into an agent that plans, acts, and checks its own work, and give it skills it can load when needed."
