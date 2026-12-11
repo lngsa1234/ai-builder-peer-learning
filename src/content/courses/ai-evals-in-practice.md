@@ -9,6 +9,10 @@ status: planned
 weeks:
   - title: "Week 1: Why evals matter"
     goal: "Understand why AI systems need evals, and what makes them different from regular software tests."
+    video:
+      title: "AI Eval Concepts Explained in 15 Minutes"
+      url: "https://www.youtube.com/watch?v=3rlYBCDK0K4"
+      source: "Hamel Husain (YouTube)"
     learn:
       - "Why the same prompt can pass today and fail tomorrow, and how evals catch it."
       - "The main kinds of evals: code checks, LLM-as-judge, and human review."
