@@ -22,9 +22,9 @@ weeks:
   - title: "Week 2: Practice by building a file organizer agent"
     goal: "Build an agent that tidies a messy Downloads folder, then make it safe and give it memory."
     video:
-      title: "Agent Harness Engineering"
+      title: "Watch Andrew Ng's course"
       url: "https://www.deeplearning.ai/short-courses/agent-harness-engineering/"
-      source: "Andrew Ng, DeepLearning.AI (free account needed)"
+      source: "on DeepLearning.AI (free account)"
     learn:
       - "How an agent harness wraps an LLM in code that calls it in a loop, letting it decide which tool to call or action to take next."
       - "Add guardrails that block reads of sensitive files, redact API keys before the LLM sees them, and ask for your approval before moving confidential files."
@@ -45,19 +45,6 @@ weeks:
       - title: "Practice Build with Andrew"
         url: "https://www.deeplearning.ai/courses/agent-harness-engineering/lesson/2fiel0/practice-build-with-andrew"
         length: "13 min"
-    useCases:
-      - title: "File organizer agent"
-        description: "The harness calls the LLM in a loop and gives it tools to list files, create subfolders, and move files into them, starting from a single prompt to a coding agent."
-        source: "Agent Harness Engineering, Andrew Ng (DeepLearning.AI)"
-        url: "https://www.deeplearning.ai/short-courses/agent-harness-engineering/"
-      - title: "Guardrails for a safe agent"
-        description: "Keep API keys away from the LLM, block reads of sensitive files, and ask a human before moving confidential files."
-        source: "Agent Harness Engineering, Andrew Ng (DeepLearning.AI)"
-        url: "https://www.deeplearning.ai/short-courses/agent-harness-engineering/"
-      - title: "Agent memory for user preferences"
-        description: "The agent asks once how you like files organized, saves that preference, and reuses it on later runs."
-        source: "Agent Harness Engineering, Andrew Ng (DeepLearning.AI)"
-        url: "https://www.deeplearning.ai/short-courses/agent-harness-engineering/"
 ---
 
 A two-week plan: learn the ideas first, then build something real with them.
