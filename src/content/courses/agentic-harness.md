@@ -18,11 +18,6 @@ weeks:
       - "The difference between an AI model and the agentic harness around it."
       - "The parts of a harness: tools, memory, and the loop that calls the model."
       - "Why the harness, not just the model, drives how well an agent performs."
-    useCases:
-      - title: "Model vs. harness"
-        description: "The same model performs very differently depending on its harness: the tools, memory, and loops around it shape much of what an agent can actually do."
-        source: "AI Model vs Agentic Harness, Martin Keen (IBM Technology)"
-        url: "https://www.youtube.com/watch?v=ZELPNFXJ4_o"
 
   - title: "Week 2: Practice by building a file organizer agent"
     goal: "Build an agent that tidies a messy Downloads folder, then make it safe and give it memory."

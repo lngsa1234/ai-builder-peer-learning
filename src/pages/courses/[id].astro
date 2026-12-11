@@ -28,11 +28,11 @@ const youtubeId = (u: string) => u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/
           {week.goal && <p class="muted">{week.goal}</p>}
           {week.video && (
             <>
-              <p class="course-link">
+              {!yt && <p class="course-link">
                 <strong>Video:</strong> <a href={week.video.url} target="_blank" rel="noopener">{week.video.title} ↗</a>
                 {week.video.source && <span class="muted"> · {week.video.source}</span>}
                 <br /><a href={week.video.url} target="_blank" rel="noopener">{week.video.url}</a>
-              </p>
+              </p>}
               {yt && (
                 <div class="video">
                   <iframe src={`https://www.youtube-nocookie.com/embed/${yt}`} title={week.video.title} loading="lazy"
