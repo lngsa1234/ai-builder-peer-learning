@@ -36,8 +36,13 @@ weeks:
       title: "How We Build Effective Agents"
       url: "https://www.youtube.com/watch?v=D7_ipDqhtwk"
       source: "Barry Zhang, Anthropic · AI Engineer (YouTube)"
+    videos:
+      - title: "Don't Build Agents, Build Skills Instead"
+        url: "https://www.youtube.com/watch?v=CEvIs9y1uog"
+        source: "Barry Zhang & Mahesh Murag, Anthropic · AI Engineer (YouTube)"
     learn:
       - "The agent loop: call the model, run tools, observe results, and repeat until the task is done."
       - "The harness around the loop: guardrails, memory, error handling, and stopping conditions."
       - "When an agent is the right choice versus a simpler workflow, and why to keep agents simple."
+      - "Skills: package domain know-how that an agent loads only when it needs it, so one agent can work across many domains."
 ---
