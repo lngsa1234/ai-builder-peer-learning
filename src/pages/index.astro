@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import NoteList from '../components/NoteList.astro';
+import { SITE_DESCRIPTION } from '../consts';
+import { getNotes, url } from '../utils';
+const latest = (await getNotes()).slice(0, 5);
+---
+<Base>
+  <section class="hero">
+    <h1>Hi, I'm Ling.</h1>
+    <p>{SITE_DESCRIPTION} Short notes on models, prompts, tools, evals, and the agents I build along the way.</p>
+  </section>
+  <h2>Latest notes</h2>
+  <NoteList notes={latest} />
+  <p><a href={url('/notes/')}>All notes →</a></p>
+</Base>
