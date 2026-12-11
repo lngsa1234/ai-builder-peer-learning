@@ -1,7 +1,7 @@
 # AI Builder Peer Learning
 
-My notes on AI and agent engineering, built with [Astro](https://astro.build) and published
-for free on GitHub Pages at **https://lngsa1234.github.io/ai-builder-peer-learning/**.
+My notes on AI and agent engineering, built with [Astro](https://astro.build) and live on Vercel at
+**https://ai-builder-peer-learning.vercel.app/**.
 
 ## Write a new note
 
@@ -53,11 +53,17 @@ Requires Node.js 22+.
 
 ```sh
 npm install
-npm run dev       # http://localhost:4321/ai-builder-peer-learning/
+npm run dev       # http://localhost:4321/ai-builder-peer-learning/ (root on Vercel)
 npm run build     # outputs static site to dist/
 ```
 
-## Deploy (one-time setup)
+## Deploy
+
+**Vercel (current):** the project is connected to this repo, so every push to `main`
+redeploys automatically. Vercel serves from the domain root; `astro.config.mjs` detects
+Vercel (the `VERCEL` env var) and drops the base path.
+
+**GitHub Pages (alternative), one-time setup:**
 
 1. In the repo on GitHub, go to **Settings → Pages**.
 2. Under **Build and deployment → Source**, choose **GitHub Actions**.
