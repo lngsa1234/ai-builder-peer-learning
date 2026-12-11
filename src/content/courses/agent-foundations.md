@@ -32,7 +32,12 @@ weeks:
 
   - title: "Week 4: Agent loop and harness"
     goal: "Put it all together into an agent that plans, acts, and checks its own work."
+    video:
+      title: "How We Build Effective Agents"
+      url: "https://www.youtube.com/watch?v=D7_ipDqhtwk"
+      source: "Barry Zhang, Anthropic · AI Engineer (YouTube)"
     learn:
       - "The agent loop: call the model, run tools, observe results, and repeat until the task is done."
       - "The harness around the loop: guardrails, memory, error handling, and stopping conditions."
+      - "When an agent is the right choice versus a simpler workflow, and why to keep agents simple."
 ---
