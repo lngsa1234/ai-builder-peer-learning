@@ -6,6 +6,34 @@ source: "YouTube"
 started: 2026-12-11
 status: in-progress
 
+links:
+  - label: "Andrew Ng's course"
+    url: "https://www.deeplearning.ai/short-courses/agent-harness-engineering/"
+
+# From the Agent Harness Engineering course page (DeepLearning.AI)
+learn:
+  - "How an agent harness wraps an LLM in code that calls it in a loop, letting it decide which tool to call or action to take next."
+  - "Add guardrails that block reads of sensitive files, redact API keys before the LLM sees them, and ask for your approval before moving confidential files."
+  - "Add memory so your agent asks how you like your files organized once, then reuses that preference on later runs."
+
+# Agent Harness Engineering videos, Andrew Ng (DeepLearning.AI, free account needed)
+lessons:
+  - title: "Build an Agent by Wrapping an LLM with a Harness"
+    url: "https://www.deeplearning.ai/courses/agent-harness-engineering/lesson/0k7lsk/build-an-agent-by-wrapping-an-llm-with-a-harness"
+    length: "8 min"
+  - title: "Why Agent Harness Engineering"
+    url: "https://www.deeplearning.ai/courses/agent-harness-engineering/lesson/nab5i8/why-agent-harness-engineering"
+    length: "8 min"
+  - title: "Agent Safety: Implementing Guardrails"
+    url: "https://www.deeplearning.ai/courses/agent-harness-engineering/lesson/rm38gd/agent-safety%3A-implementing-guardrails"
+    length: "8 min"
+  - title: "Agent Memory"
+    url: "https://www.deeplearning.ai/courses/agent-harness-engineering/lesson/796orm/agent-memory"
+    length: "5 min"
+  - title: "Practice Build with Andrew"
+    url: "https://www.deeplearning.ai/courses/agent-harness-engineering/lesson/2fiel0/practice-build-with-andrew"
+    length: "13 min"
+
 # Add more use cases by copying one of the blocks below.
 useCases:
   - title: "File organizer agent"

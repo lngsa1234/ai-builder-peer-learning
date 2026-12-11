@@ -22,6 +22,15 @@ const yt = course.data.url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{
       <strong>{yt ? 'YouTube' : 'Course'} link:</strong>
       <a href={course.data.url} target="_blank" rel="noopener">{course.data.url}</a>
     </p>
+    {course.data.links.map((l) => (
+      <p class="course-link"><strong>{l.label}:</strong> <a href={l.url} target="_blank" rel="noopener">{l.url}</a></p>
+    ))}
+    {course.data.learn.length > 0 && (
+      <>
+        <h2>What you'll learn</h2>
+        <ul>{course.data.learn.map((item) => <li>{item}</li>)}</ul>
+      </>
+    )}
     {yt && (
       <div class="video">
         <iframe
@@ -34,6 +43,16 @@ const yt = course.data.url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{
       </div>
     )}
     <p><a class="button" href={course.data.url} target="_blank" rel="noopener">Watch{course.data.source && ` on ${course.data.source}`} ↗</a></p>
+    {course.data.lessons.length > 0 && (
+      <>
+        <h2>Course videos</h2>
+        <ol>
+          {course.data.lessons.map((l) => (
+            <li><a href={l.url} target="_blank" rel="noopener">{l.title} ↗</a>{l.length && <span class="muted"> · {l.length}</span>}</li>
+          ))}
+        </ol>
+      </>
+    )}
     <Content />
   </article>
   {course.data.useCases.length > 0 && (
