@@ -39,6 +39,11 @@ description: "What the course covers."
 url: "https://www.youtube.com/watch?v=..."   # link to the course page
 source: "YouTube"
 status: in-progress                          # planned | in-progress | done
+useCases:                                    # optional, shown as cards
+  - title: "File organizer agent"
+    description: "What it does."
+    source: "Who/where it's from"
+    url: "https://..."                         # optional link
 ---
 
 Optional intro text.

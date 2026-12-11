@@ -24,6 +24,16 @@ const courses = defineCollection({
     source: z.string().optional(), // e.g. "YouTube"
     started: z.coerce.date().optional(),
     status: z.enum(['planned', 'in-progress', 'done']).default('in-progress'),
+    useCases: z
+      .array(
+        z.object({
+          title: z.string(),
+          description: z.string(),
+          source: z.string().optional(), // who/where it comes from
+          url: z.string().url().optional(),
+        }),
+      )
+      .default([]),
   }),
 });
 

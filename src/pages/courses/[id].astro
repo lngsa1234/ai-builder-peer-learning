@@ -36,6 +36,20 @@ const yt = course.data.url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{
     <p><a class="button" href={course.data.url} target="_blank" rel="noopener">Watch{course.data.source && ` on ${course.data.source}`} ↗</a></p>
     <Content />
   </article>
+  {course.data.useCases.length > 0 && (
+    <section>
+      <h2>Use cases</h2>
+      <div class="cards">
+        {course.data.useCases.map((u) => (
+          <div class="card">
+            <h3>{u.url ? <a href={u.url} target="_blank" rel="noopener">{u.title} ↗</a> : u.title}</h3>
+            <p>{u.description}</p>
+            {u.source && <p class="muted small">Source: {u.source}</p>}
+          </div>
+        ))}
+      </div>
+    </section>
+  )}
   <h2>My notes</h2>
   {notes.length ? <NoteList notes={notes} /> : <p class="muted">No notes yet.</p>}
 </Base>
