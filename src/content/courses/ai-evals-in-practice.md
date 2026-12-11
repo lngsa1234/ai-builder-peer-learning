@@ -27,7 +27,12 @@ weeks:
 
   - title: "Week 3: Automated checks and LLM judges"
     goal: "Score outputs automatically so you can test every change in minutes."
+    video:
+      title: "How to Write Your First AI Eval"
+      url: "https://www.youtube.com/watch?v=gv4w23xYj-0"
+      source: "SallyAnn DeLucia, Arize AI · AI Engineer (YouTube)"
     learn:
+      - "Turn \"looks good to me\" into concrete pass/fail criteria before you automate anything."
       - "Write code checks for clear rules like format, length, and required facts."
       - "Write LLM-as-judge prompts for subjective qualities like tone and helpfulness."
       - "Check that your judge agrees with human ratings before you trust it."
