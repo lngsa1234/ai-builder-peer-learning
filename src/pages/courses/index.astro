@@ -1,0 +1,19 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { url } from '../../utils';
+const courses = (await getCollection('courses')).sort((a, b) => a.data.title.localeCompare(b.data.title));
+---
+<Base title="Courses">
+  <h1>Courses</h1>
+  <p class="muted">Courses I'm taking, with my notes from each.</p>
+  <ul class="note-list">
+    {courses.map((c) => (
+      <li>
+        <a href={url(`/courses/${c.id}/`)}>{c.data.title}</a>
+        <span class="badge">{c.data.status}</span>
+        <p>{c.data.description}</p>
+      </li>
+    ))}
+  </ul>
+</Base>

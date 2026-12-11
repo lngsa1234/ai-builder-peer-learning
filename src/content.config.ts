@@ -11,7 +11,20 @@ const notes = defineCollection({
     updated: z.coerce.date().optional(),
     tags: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
+    course: z.string().optional(), // id of a course in src/content/courses
   }),
 });
 
-export const collections = { notes };
+const courses = defineCollection({
+  loader: glob({ base: './src/content/courses', pattern: '**/*.{md,mdx}' }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    url: z.string().url(), // the course's own page (video, site, etc.)
+    source: z.string().optional(), // e.g. "YouTube"
+    started: z.coerce.date().optional(),
+    status: z.enum(['planned', 'in-progress', 'done']).default('in-progress'),
+  }),
+});
+
+export const collections = { notes, courses };

@@ -1,0 +1,25 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import NoteList from '../../components/NoteList.astro';
+import { getNotes } from '../../utils';
+
+export async function getStaticPaths() {
+  const courses = await getCollection('courses');
+  return courses.map((course) => ({ params: { id: course.id }, props: { course } }));
+}
+const { course } = Astro.props;
+const { Content } = await render(course);
+const notes = (await getNotes()).filter((n) => n.data.course === course.id);
+---
+<Base title={course.data.title} description={course.data.description}>
+  <article class="prose">
+    <h1>{course.data.title}</h1>
+    <p class="meta"><span class="badge">{course.data.status}</span></p>
+    <p>{course.data.description}</p>
+    <p><a class="button" href={course.data.url} target="_blank" rel="noopener">Go to the course{course.data.source && ` on ${course.data.source}`} ↗</a></p>
+    <Content />
+  </article>
+  <h2>My notes</h2>
+  {notes.length ? <NoteList notes={notes} /> : <p class="muted">No notes yet.</p>}
+</Base>

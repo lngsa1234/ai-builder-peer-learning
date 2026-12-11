@@ -1,7 +1,7 @@
-# AI Builder Notes
+# AI Builder Peer Learning
 
 My notes on AI and agent engineering, built with [Astro](https://astro.build) and published
-for free on GitHub Pages at **https://lngsa1234.github.io/ai-builder-notes/**.
+for free on GitHub Pages at **https://lngsa1234.github.io/ai-builder-peer-learning/**.
 
 ## Write a new note
 
@@ -25,8 +25,27 @@ for free on GitHub Pages at **https://lngsa1234.github.io/ai-builder-notes/**.
 You can also do this straight from github.com: open `src/content/notes/`, click
 **Add file → Create new file**, paste the template, and commit.
 
-Images: put them in `public/images/` and reference them as `/ai-builder-notes/images/name.png`,
+Images: put them in `public/images/` and reference them as `/ai-builder-peer-learning/images/name.png`,
 or keep them next to the note and use a relative path (`./diagram.png`).
+
+## Add a course
+
+Create `src/content/courses/<course-id>.md`:
+
+```md
+---
+title: "Agentic Harness"
+description: "What the course covers."
+url: "https://www.youtube.com/watch?v=..."   # link to the course page
+source: "YouTube"
+status: in-progress                          # planned | in-progress | done
+---
+
+Optional intro text.
+```
+
+It appears at `/courses/<course-id>/` with a button to the course. To attach a note to it,
+add `course: <course-id>` to the note's front matter.
 
 ## Run locally
 
@@ -34,7 +53,7 @@ Requires Node.js 22+.
 
 ```sh
 npm install
-npm run dev       # http://localhost:4321/ai-builder-notes/
+npm run dev       # http://localhost:4321/ai-builder-peer-learning/
 npm run build     # outputs static site to dist/
 ```
 
@@ -56,6 +75,7 @@ Add the domain under Settings → Pages, then in `astro.config.mjs` set
 ```
 src/
   content/notes/     ← your notes (Markdown)
+  content/courses/   ← courses you're taking
   pages/             ← home, notes list, tags, about, RSS
   layouts/, components/, styles/
   consts.ts          ← site title, description, author

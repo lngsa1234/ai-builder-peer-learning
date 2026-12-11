@@ -3,6 +3,7 @@ title: "What I mean by an \"agent\""
 description: "A working definition, and the loop that sits at the heart of every agent I build."
 date: 2026-12-11
 tags: [agents, fundamentals]
+course: agentic-harness
 ---
 
 Welcome to my notes! This first post is a template you can copy. Replace it with your own learnings.

@@ -31,3 +31,7 @@ main { padding: 2rem 0 3rem; }
 .prose pre { padding: 1rem; border-radius: 8px; overflow-x: auto; font-size: 0.875rem; }
 .prose :not(pre) > code { background: var(--code-bg); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
 .prose blockquote { margin: 0; padding-left: 1rem; border-left: 3px solid var(--border); color: var(--muted); }
+.muted { color: var(--muted); }
+.badge { display: inline-block; margin-left: 0.5rem; padding: 0 0.5rem; border: 1px solid var(--border); border-radius: 999px; font-size: 0.75rem; color: var(--muted); }
+.button { display: inline-block; padding: 0.5rem 1rem; border-radius: 8px; background: var(--accent); color: #fff; font-weight: 600; }
+.button:hover { text-decoration: none; opacity: 0.9; }

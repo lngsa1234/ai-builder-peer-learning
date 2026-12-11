@@ -6,6 +6,6 @@ import sitemap from '@astrojs/sitemap';
 // If you later use a custom domain, set `site` to it and remove `base`.
 export default defineConfig({
   site: 'https://lngsa1234.github.io',
-  base: '/ai-builder-notes',
+  base: '/ai-builder-peer-learning',
   integrations: [sitemap()],
 });
