@@ -1,0 +1,38 @@
+---
+title: "Agent Foundations"
+description: "The building blocks every agent is made of: calling LLMs, managing context and memory, retrieval, tools, and the agent loop."
+url: "https://ai-builder-peer-learning.vercel.app/courses/agent-foundations/"
+started: 2026-12-11
+status: planned
+
+# Add videos to a week with:
+#   video:  { title: "...", url: "https://www.youtube.com/watch?v=...", source: "..." }
+#   videos: [ { title, url, source }, ... ]   (more than one)
+weeks:
+  - title: "Week 1: LLM API, context engineering, and memory"
+    goal: "Learn to talk to a model directly and control what it sees and remembers."
+    learn:
+      - "Call an LLM API: messages, system prompts, model choice, and key parameters like temperature and max tokens."
+      - "Context engineering: decide what goes into the context window, in what order, and how to stay within token limits."
+      - "Memory: short-term memory within a conversation, and long-term memory that persists across sessions."
+
+  - title: "Week 2: RAG"
+    goal: "Give a model knowledge it wasn't trained on by retrieving the right information at the right time."
+    learn:
+      - "How retrieval-augmented generation (RAG) works, end to end."
+      - "Chunk documents, create embeddings, and search a vector store."
+      - "Improve answers with better retrieval, and check that responses are grounded in the sources."
+
+  - title: "Week 3: Tool calling and MCP"
+    goal: "Let a model take actions by calling tools, and connect it to other systems with MCP."
+    learn:
+      - "Define tools with clear names, descriptions, and input schemas the model can follow."
+      - "Handle the tool-call cycle: the model requests a call, your code runs it, and the result goes back to the model."
+      - "Use the Model Context Protocol (MCP) to connect agents to tools and data through a standard interface."
+
+  - title: "Week 4: Agent loop and harness"
+    goal: "Put it all together into an agent that plans, acts, and checks its own work."
+    learn:
+      - "The agent loop: call the model, run tools, observe results, and repeat until the task is done."
+      - "The harness around the loop: guardrails, memory, error handling, and stopping conditions."
+---

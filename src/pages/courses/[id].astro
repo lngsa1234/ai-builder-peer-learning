@@ -25,7 +25,7 @@ const shortTitle = (t: string) => t.replace(/^Week\s*\d+\s*[:\-–]\s*/i, '');
     <h1>{course.data.title}</h1>
     <p class="lede">{course.data.description}</p>
     <div class="chips">
-      <span class="chip"><span class="dot"></span>{statusLabel}</span>
+      <span class="chip"><span class={`dot ${course.data.status}`}></span>{statusLabel}</span>
       {weeks.length > 0 && <span class="chip">{weeks.length} weeks</span>}
       {videoCount > 0 && <span class="chip">{videoCount} videos</span>}
     </div>

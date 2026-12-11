@@ -241,3 +241,4 @@ main.wide { max-width: 56rem; }
 }
 
 .video-stack { display: grid; gap: 1rem; }
+.chip .dot.planned { background: #f59e0b; box-shadow: 0 0 0 3px rgb(245 158 11 / 0.25); }
