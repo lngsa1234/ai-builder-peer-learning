@@ -40,12 +40,6 @@ const youtubeId = (u: string) => u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/
               )}
             </>
           )}
-          {week.learn.length > 0 && (
-            <>
-              <h3>What you'll learn</h3>
-              <ul>{week.learn.map((item) => <li>{item}</li>)}</ul>
-            </>
-          )}
           {week.lessons.length > 0 && (
             <>
               <h3>Videos</h3>
@@ -54,6 +48,12 @@ const youtubeId = (u: string) => u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/
                   <li><a href={l.url} target="_blank" rel="noopener">{l.title} ↗</a>{l.length && <span class="muted"> · {l.length}</span>}</li>
                 ))}
               </ol>
+            </>
+          )}
+          {week.learn.length > 0 && (
+            <>
+              <h3>What you'll learn</h3>
+              <ul>{week.learn.map((item) => <li>{item}</li>)}</ul>
             </>
           )}
           {week.useCases.length > 0 && (
