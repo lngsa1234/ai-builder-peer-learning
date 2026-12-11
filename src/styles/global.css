@@ -242,3 +242,8 @@ main.wide { max-width: 56rem; }
 
 .video-stack { display: grid; gap: 1rem; }
 .chip .dot.planned { background: #f59e0b; box-shadow: 0 0 0 3px rgb(245 158 11 / 0.25); }
+.week.final { border: 2px solid transparent; background: linear-gradient(var(--surface), var(--surface)) padding-box, linear-gradient(135deg, var(--accent), var(--accent-2)) border-box; }
+.week.final .week-num { background: linear-gradient(135deg, #f59e0b, #ef4444); }
+.week-jump a.final b { color: #d97706; }
+.tasks { margin: 0; padding-left: 1.4rem; display: grid; gap: 0.5rem; }
+.tasks li::marker { color: var(--accent); font-weight: 700; }

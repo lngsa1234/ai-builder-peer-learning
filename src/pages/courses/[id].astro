@@ -13,6 +13,8 @@ const { Content } = await render(course);
 const notes = (await getNotes()).filter((n) => n.data.course === course.id);
 const youtubeId = (u: string) => u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{11})/)?.[1];
 const { weeks } = course.data;
+const weekCount = weeks.filter((w) => w.kind === 'week').length;
+const anchor = (w: (typeof weeks)[number], i: number) => (w.kind === 'final' ? 'final' : `week-${i + 1}`);
 const allVideos = (w: (typeof weeks)[number]) => [...(w.video ? [w.video] : []), ...w.videos];
 const videoCount = weeks.reduce((n, w) => n + w.lessons.length + allVideos(w).filter((v) => youtubeId(v.url)).length, 0);
 const statusLabel = { planned: 'Planned', 'in-progress': 'In progress', done: 'Completed' }[course.data.status];
@@ -26,12 +28,15 @@ const shortTitle = (t: string) => t.replace(/^Week\s*\d+\s*[:\-–]\s*/i, '');
     <p class="lede">{course.data.description}</p>
     <div class="chips">
       <span class="chip"><span class={`dot ${course.data.status}`}></span>{statusLabel}</span>
-      {weeks.length > 0 && <span class="chip">{weeks.length} {weeks.length === 1 ? "week" : "weeks"}</span>}
+      {weekCount > 0 && <span class="chip">{weekCount} {weekCount === 1 ? "week" : "weeks"}</span>}
+      {weeks.some((w) => w.kind === 'final') && <span class="chip">🏁 Final assignment</span>}
       {videoCount > 0 && <span class="chip">{videoCount} {videoCount === 1 ? "video" : "videos"}</span>}
     </div>
     {weeks.length > 1 && (
       <nav class="week-jump" aria-label="Weeks">
-        {weeks.map((w, i) => <a href={`#week-${i + 1}`}><b>Week {i + 1}</b> {shortTitle(w.title)}</a>)}
+        {weeks.map((w, i) => w.kind === 'final'
+          ? <a href="#final" class="final"><b>Final</b> {shortTitle(w.title)}</a>
+          : <a href={`#week-${i + 1}`}><b>Week {i + 1}</b> {shortTitle(w.title)}</a>)}
       </nav>
     )}
   </section>
@@ -42,9 +47,11 @@ const shortTitle = (t: string) => t.replace(/^Week\s*\d+\s*[:\-–]\s*/i, '');
     {weeks.map((week, i) => {
       const yt = week.video && youtubeId(week.video.url);
       return (
-        <section class="week" id={`week-${i + 1}`}>
+        <section class:list={['week', { final: week.kind === 'final' }]} id={anchor(week, i)}>
           <div class="week-head">
-            <div class="week-num"><div><small>WEEK</small><span>{pad(i + 1)}</span></div></div>
+            {week.kind === 'final'
+              ? <div class="week-num"><div><small>FINAL</small><span>🏁</span></div></div>
+              : <div class="week-num"><div><small>WEEK</small><span>{pad(i + 1)}</span></div></div>}
             <div>
               <h2>{shortTitle(week.title)}</h2>
               {week.goal && <p>{week.goal}</p>}
@@ -97,6 +104,13 @@ const shortTitle = (t: string) => t.replace(/^Week\s*\d+\s*[:\-–]\s*/i, '');
                   </li>
                 ))}
               </ol>
+            </>
+          )}
+
+          {week.tasks.length > 0 && (
+            <>
+              <h3 class="section-label">Your assignment</h3>
+              <ol class="tasks">{week.tasks.map((t) => <li>{t}</li>)}</ol>
             </>
           )}
 

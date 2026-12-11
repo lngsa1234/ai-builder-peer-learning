@@ -28,6 +28,8 @@ const courses = defineCollection({
       .array(
         z.object({
           title: z.string(), // e.g. "Week 1: Learn the concepts"
+          kind: z.enum(['week', 'final']).default('week'), // 'final' = final assignment card
+          tasks: z.array(z.string()).default([]), // assignment steps (for finals)
           goal: z.string().optional(),
           video: z.object({ title: z.string(), url: z.string().url(), source: z.string().optional() }).optional(),
           // Extra videos for the week (YouTube links are embedded)
