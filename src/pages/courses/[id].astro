@@ -11,13 +11,29 @@ export async function getStaticPaths() {
 const { course } = Astro.props;
 const { Content } = await render(course);
 const notes = (await getNotes()).filter((n) => n.data.course === course.id);
+const yt = course.data.url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{11})/)?.[1];
 ---
 <Base title={course.data.title} description={course.data.description}>
   <article class="prose">
     <h1>{course.data.title}</h1>
     <p class="meta"><span class="badge">{course.data.status}</span></p>
     <p>{course.data.description}</p>
-    <p><a class="button" href={course.data.url} target="_blank" rel="noopener">Go to the course{course.data.source && ` on ${course.data.source}`} ↗</a></p>
+    <p class="course-link">
+      <strong>{yt ? 'YouTube' : 'Course'} link:</strong>
+      <a href={course.data.url} target="_blank" rel="noopener">{course.data.url}</a>
+    </p>
+    {yt && (
+      <div class="video">
+        <iframe
+          src={`https://www.youtube-nocookie.com/embed/${yt}`}
+          title={course.data.title}
+          loading="lazy"
+          allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen
+        ></iframe>
+      </div>
+    )}
+    <p><a class="button" href={course.data.url} target="_blank" rel="noopener">Watch{course.data.source && ` on ${course.data.source}`} ↗</a></p>
     <Content />
   </article>
   <h2>My notes</h2>

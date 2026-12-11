@@ -7,5 +7,7 @@ started: 2026-12-11
 status: in-progress
 ---
 
+**Course video:** [https://www.youtube.com/watch?v=ZELPNFXJ4_o](https://www.youtube.com/watch?v=ZELPNFXJ4_o)
+
 My notes from working through this course. To add a note to it, set
 `course: agentic-harness` in the note's front matter.
