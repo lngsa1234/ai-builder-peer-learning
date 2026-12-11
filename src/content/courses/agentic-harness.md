@@ -45,6 +45,18 @@ weeks:
       - title: "Practice Build with Andrew"
         url: "https://www.deeplearning.ai/courses/agent-harness-engineering/lesson/2fiel0/practice-build-with-andrew"
         length: "13 min"
+
+  - title: "Week 3: Study a real-world harness"
+    goal: "See how a production team designs, sizes, and measures an agentic harness, using Omni's analytics agent as a case study."
+    video:
+      title: "Building the best agentic analytics harness: Powered by Claude, built with Claude Code"
+      url: "https://www.youtube.com/watch?v=K4-flzsPraE"
+      source: "Chris Merrick, CTO of Omni · Claude (YouTube)"
+    learn:
+      - "How Omni structures its multi-agent system for analytics."
+      - "How to design and size the tools an agent can call."
+      - "How to measure whether the harness is actually working."
+      - "What it looks like to build the platform with Claude Code, which wrote most of its code."
 ---
 
 
