@@ -30,8 +30,8 @@ weeks:
       - "Handle the tool-call cycle: the model requests a call, your code runs it, and the result goes back to the model."
       - "Use the Model Context Protocol (MCP) to connect agents to tools and data through a standard interface."
 
-  - title: "Week 4: Agent loop and harness"
-    goal: "Put it all together into an agent that plans, acts, and checks its own work."
+  - title: "Week 4: Agent loop and skills"
+    goal: "Put it all together into an agent that plans, acts, and checks its own work, and give it skills it can load when needed."
     video:
       title: "How We Build Effective Agents"
       url: "https://www.youtube.com/watch?v=D7_ipDqhtwk"
