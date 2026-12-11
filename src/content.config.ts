@@ -54,4 +54,18 @@ const courses = defineCollection({
   }),
 });
 
-export const collections = { notes, courses };
+const roles = defineCollection({
+  loader: glob({ base: './src/content/roles', pattern: '**/*.md' }),
+  schema: z.object({
+    title: z.string(),
+    short: z.string(), // short label, e.g. "AI PM"
+    order: z.number().default(0),
+    summary: z.string(),
+    day: z.array(z.string()).default([]), // what the job looks like day to day
+    skills: z.array(z.object({ area: z.string(), items: z.array(z.string()) })).default([]),
+    courses: z.array(z.string()).default([]), // course ids on this site
+    sources: z.array(z.object({ label: z.string(), url: z.string().url() })).default([]),
+  }),
+});
+
+export const collections = { notes, courses, roles };

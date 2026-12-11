@@ -1,0 +1,80 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { url } from '../utils';
+
+const roles = (await getCollection('roles')).sort((a, b) => a.data.order - b.data.order);
+const courses = new Map((await getCollection('courses')).map((c) => [c.id, c.data.title]));
+---
+<Base title="AI Job Search" description="What AI Engineers, AI PMs, and Forward Deployed Engineers do, and the skills you need for each." wide>
+  <section class="course-hero">
+    <div class="eyebrow">Careers</div>
+    <h1>AI Job Search</h1>
+    <p class="lede">Three roles in demand right now, what they do day to day, and the skills to build for each.</p>
+    <div class="role-grid">
+      {roles.map((r) => (
+        <a class="role-tile" href={`#${r.id}`}>
+          <span class="role-short">{r.data.short}</span>
+          <span class="role-sum">{r.data.summary}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <div class="weeks">
+    {roles.map((r) => (
+      <section class="week" id={r.id}>
+        <div class="week-head">
+          <div class="week-num role-badge"><span>{r.data.short.split(' ').map((w) => w[0]).join('').slice(0, 3)}</span></div>
+          <div>
+            <h2>{r.data.title}</h2>
+            <p>{r.data.summary}</p>
+          </div>
+        </div>
+
+        {r.data.day.length > 0 && (
+          <>
+            <h3 class="section-label">Day to day</h3>
+            <ul class="learn">
+              {r.data.day.map((d) => (
+                <li>
+                  <span class="check" aria-hidden="true">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
+                  </span>
+                  <span>{d}</span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+
+        <h3 class="section-label">Skills you need</h3>
+        <div class="skill-grid">
+          {r.data.skills.map((s) => (
+            <div class="skill-card">
+              <h4>{s.area}</h4>
+              <ul>{s.items.map((i) => <li>{i}</li>)}</ul>
+            </div>
+          ))}
+        </div>
+
+        {r.data.courses.length > 0 && (
+          <>
+            <h3 class="section-label">Learn it here</h3>
+            <div class="course-links">
+              {r.data.courses.filter((c) => courses.has(c)).map((c) => (
+                <a href={url(`/courses/${c}/`)}>{courses.get(c)} →</a>
+              ))}
+            </div>
+          </>
+        )}
+
+        {r.data.sources.length > 0 && (
+          <p class="muted small sources">
+            Source: {r.data.sources.map((s, i) => <>{i > 0 && ' · '}<a href={s.url} target="_blank" rel="noopener">{s.label}</a></>)}
+          </p>
+        )}
+      </section>
+    ))}
+  </div>
+</Base>

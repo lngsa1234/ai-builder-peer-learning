@@ -247,3 +247,24 @@ main.wide { max-width: 56rem; }
 .week-jump a.final b { color: #d97706; }
 .tasks { margin: 0; padding-left: 1.4rem; display: grid; gap: 0.5rem; }
 .tasks li::marker { color: var(--accent); font-weight: 700; }
+
+/* ---------- AI Job Search ---------- */
+.role-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.75rem; margin-top: 1.5rem; }
+.role-tile {
+  display: flex; flex-direction: column; gap: 0.35rem; padding: 1rem 1.1rem; border-radius: 14px;
+  background: var(--surface); border: 1px solid var(--border); color: var(--fg); transition: border-color 0.15s ease, transform 0.15s ease;
+}
+.role-tile:hover { text-decoration: none; border-color: var(--accent); transform: translateY(-1px); }
+.role-short { font-weight: 750; color: var(--accent); }
+.role-sum { font-size: 0.88rem; color: var(--muted); line-height: 1.5; }
+.role-badge span { font-size: 0.95rem; letter-spacing: 0.02em; }
+.skill-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.85rem; }
+@media (max-width: 640px) { .skill-grid { grid-template-columns: 1fr; } }
+.skill-card { padding: 1rem 1.15rem; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--border); }
+.skill-card h4 { margin: 0 0 0.5rem; font-size: 0.98rem; }
+.skill-card ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.3rem; font-size: 0.93rem; }
+.skill-card li::marker { color: var(--accent); }
+.course-links { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.course-links a { padding: 0.45rem 0.9rem; border-radius: 999px; background: var(--accent-soft); font-weight: 600; font-size: 0.9rem; }
+.course-links a:hover { text-decoration: none; filter: brightness(0.97); }
+.sources { margin: 1.5rem 0 0; }
