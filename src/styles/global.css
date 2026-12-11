@@ -35,3 +35,6 @@ main { padding: 2rem 0 3rem; }
 .badge { display: inline-block; margin-left: 0.5rem; padding: 0 0.5rem; border: 1px solid var(--border); border-radius: 999px; font-size: 0.75rem; color: var(--muted); }
 .button { display: inline-block; padding: 0.5rem 1rem; border-radius: 8px; background: var(--accent); color: #fff; font-weight: 600; }
 .button:hover { text-decoration: none; opacity: 0.9; }
+.callout { margin: 1.5rem 0; padding: 1rem 1.25rem; border: 1px solid var(--border); border-radius: 10px; }
+.callout h2 { margin: 0 0 0.25rem; font-size: 1.15rem; }
+.callout p { margin: 0; color: var(--muted); }

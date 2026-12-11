@@ -10,6 +10,10 @@ const latest = (await getNotes()).slice(0, 5);
     <h1>Hi, I'm Ling.</h1>
     <p>{SITE_DESCRIPTION} Short notes on models, prompts, tools, evals, and the agents I build along the way.</p>
   </section>
+  <section class="callout">
+    <h2>Current course: <a href={url('/courses/agentic-harness/')}>Agentic Harness</a></h2>
+    <p>My notes from the course, plus a link to <a href="https://www.youtube.com/watch?v=ZELPNFXJ4_o" target="_blank" rel="noopener">the course video ↗</a>.</p>
+  </section>
   <h2>Latest notes</h2>
   <NoteList notes={latest} />
   <p><a href={url('/notes/')}>All notes →</a></p>
