@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import NoteList from '../../components/NoteList.astro';
+import QandA from '../../components/QandA.astro';
 import { getNotes } from '../../utils';
 
 export async function getStaticPaths() {
@@ -30,6 +31,7 @@ const shortTitle = (t: string) => t.replace(/^Week\s*\d+\s*[:\-–]\s*/i, '');
       <span class="chip"><span class={`dot ${course.data.status}`}></span>{statusLabel}</span>
       {weekCount > 0 && <span class="chip">{weekCount} {weekCount === 1 ? "week" : "weeks"}</span>}
       {weeks.some((w) => w.kind === 'final') && <span class="chip">🏁 Final assignment</span>}
+      <a class="chip" href="#qa">💬 Q&amp;A</a>
       {videoCount > 0 && <span class="chip">{videoCount} {videoCount === 1 ? "video" : "videos"}</span>}
     </div>
     {weeks.length > 1 && (
@@ -148,6 +150,8 @@ const shortTitle = (t: string) => t.replace(/^Week\s*\d+\s*[:\-–]\s*/i, '');
       );
     })}
   </div>
+
+  <QandA term={`Q&A: ${course.data.title}`} title={course.data.title} />
 
   <section class="course-notes">
     <h2>My notes</h2>

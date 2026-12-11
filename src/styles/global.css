@@ -298,3 +298,12 @@ main.wide { max-width: 56rem; }
 .course-card h2 { margin: 0; font-size: 1.2rem; }
 .course-card p { margin: 0; color: var(--muted); font-size: 0.93rem; }
 .course-card .chips { margin-top: auto; padding-top: 0.4rem; }
+
+/* Q&A */
+.qa { margin-top: 2.5rem; padding: 2rem; border-radius: 20px; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); scroll-margin-top: 5rem; }
+.qa h2 { margin: 0.4rem 0 0.4rem; }
+.qa p { margin: 0 0 1rem; }
+.giscus-wrap { margin-top: 1rem; }
+a.chip { color: var(--fg); }
+a.chip:hover { text-decoration: none; border-color: var(--accent); }
+@media (max-width: 640px) { .qa { padding: 1.25rem; border-radius: 16px; } }
