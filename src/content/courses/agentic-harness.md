@@ -62,6 +62,17 @@ weeks:
       - "How to design and size the tools an agent can call."
       - "How to measure whether the harness is actually working."
       - "What it looks like to build the platform with Claude Code, which wrote most of its code."
+
+  - title: "Week 4: Build always-on agents"
+    goal: "See how a proactive, always-on agent is built, from the product down to its infrastructure and harness."
+    video:
+      title: "Stanford CS146S: How always-on agents work"
+      url: "https://www.youtube.com/watch?v=L1OBRtfPS34"
+      source: "Stanford CS146S · leerob (YouTube)"
+    learn:
+      - "What makes an always-on, proactive agent different from one that waits for a prompt."
+      - "The product decisions behind Grok Bot."
+      - "The infrastructure and harness details that keep an agent running all the time."
 ---
 
 
