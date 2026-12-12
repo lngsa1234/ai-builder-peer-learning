@@ -422,6 +422,23 @@ email drafting sits at 60%.
 - **Better release decisions.** Ship the feature that's ready and hold back the one that isn't.
 - **Clear priorities.** The lowest-scoring feature with the most usage is where to work next.
 
+**Features vs. capabilities**
+
+For agents, it helps to slice evals two ways:
+
+- **A feature** is something the product offers: a button, a tab, a connector. "The Goals tab", "the email connector".
+- **A capability** is something the agent can reliably *do*: read a long thread correctly, fill in a form, recover when a page fails, ask before buying.
+
+One capability is used across many features: "fill in a web form" matters for shopping, booking,
+and sign-ups alike. And for an agent the model is most of the product: the screen can be finished
+while the agent still can't do the task. That's why teams like Meta's Muse built their launch
+scorecard around **capabilities** ("can it do X reliably?") rather than features ("did we ship
+X?"). Capabilities also map directly to training: you can train the model on a weak capability,
+but not on a feature.
+
+In practice you want both: **capability evals** to find out what the agent can do, and
+**feature or use-case evals** to check it works end to end inside the product.
+
 **Two things not to skip**
 
 - **Run the full suite before a release.** Features share a model, a system prompt, and tools, so a change aimed at one feature can quietly break another.
@@ -644,6 +661,19 @@ example because it uses almost every idea in this note.
 
 This is evals by feature with ship bars (section 9), applied at full scale: no single overall
 score, and no launch until every row clears its minimum.
+
+Muse's product lead has described the 100+ evals as grouped into **four tiers**:
+
+| Tier | What it tests | Example |
+|---|---|---|
+| **Priority** | Safety and prompt injection | Ignores instructions hidden in a web page or email |
+| **Capability** | Whether it completes tasks | Fills in a form, reads a long thread correctly |
+| **Behavioral** | Personality and how it acts | Checks back before acting; right tone |
+| **Use case** | End-to-end scenarios | A full shopping task, from search to checkout |
+
+The full list of rows hasn't been published. The examples above are illustrations, not Meta's
+exact rows. The team also described using fleets of agents to scan production conversations for
+pain points, with people reviewing what they find: trace-based error analysis (section 7) at scale.
 
 **2. A/B tests across model versions**
 
