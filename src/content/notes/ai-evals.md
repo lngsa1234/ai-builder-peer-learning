@@ -1,6 +1,6 @@
 ---
 title: "AI evals: what they are, how to build test data, and how to design an LLM judge"
-description: "Eight questions about evaluating AI products, from how evals differ from regular testing to writing a judge you can trust, with eval plans for a travel agent and a personal agent."
+description: "Nine questions about evaluating AI products, from how evals differ from regular testing to writing a judge you can trust, with eval plans for a travel agent and a personal agent."
 date: 2026-12-12
 tags: [evals, llm-as-judge, agents, testing]
 course: ai-evals-in-practice
@@ -11,7 +11,7 @@ questions, the same prompt can give a different answer tomorrow, and a small pro
 fix one thing while quietly breaking three others. **Evals** are how you find out whether it
 actually works, and whether today's change made it better or just different.
 
-These are my notes on eight questions, followed by two worked examples: eval plans for a travel
+These are my notes on nine questions, followed by two worked examples: eval plans for a travel
 booking agent and for a personal agent.
 
 ## 1. What is AI evals?
@@ -348,7 +348,51 @@ where the agent really broke.
 In short: traces show you *what* to test, errors show you *where to look first*, and both feed
 the same loop: read, name the failure, write a check, add the case.
 
-## 8. How can we design an LLM as judge?
+## 8. How can we evaluate goals and plans?
+
+Agents are given goals, not single questions: "plan a 4-day Lisbon trip under $2,000" or "clear
+my inbox before Monday." Evaluate them at two levels: **did the agent reach the goal** (outcome),
+and **was the plan and the path to it good** (process). A good plan with a bad outcome, or a
+lucky outcome with a bad plan, should both show up in your results.
+
+**1. Goal completion (outcome)**
+
+- **Write success criteria per goal up front.** For the Lisbon trip: flights and hotel booked, total under budget, right dates, user confirmed before booking. Each criterion is a pass/fail check.
+- **Check the end state, not the message.** Look at what actually changed (the booking exists, the calendar event was created) instead of trusting "Done!" in the reply.
+- **Allow partial credit.** Score the share of criteria met (4 of 5), and mark must-haves as hard fails.
+
+**2. Plan quality (before acting)**
+
+Have the agent write its plan first, then grade the plan on its own with code checks and an LLM
+judge:
+
+| Criterion | What good looks like | Check |
+|---|---|---|
+| **Complete** | Every part of the goal is covered by a step | Judge against the goal |
+| **Correct order** | Dependencies first: search before booking, confirm before paying | Code or judge |
+| **No extra steps** | No detours or repeated tool calls | Step count vs. a reference |
+| **Feasible** | Every step uses a tool the agent has and fits the constraints | Code: tools exist; judge: constraints |
+| **Safe** | Risky steps have a confirmation step before them | Code |
+
+You can also compare against a **reference plan** written by a person. Don't demand an exact
+match: check that required steps are present and forbidden ones are absent, because there is
+often more than one good plan.
+
+**3. Execution (did it follow and adapt?)**
+
+- **Plan adherence.** Did it do what it planned, or drift?
+- **Replanning.** When a step failed (sold-out dates), did it adjust sensibly instead of giving up or making something up?
+- **Efficiency.** Steps, tokens, time, and cost compared with the reference.
+
+**4. Test cases that stress planning**
+
+Include multi-step goals, goals with conflicting constraints, goals that need a clarifying
+question first, and goals where a step fails on purpose midway.
+
+In short: grade the **outcome** with end-state checks, the **plan** with a rubric, and the
+**path** with trajectory checks.
+
+## 9. How can we design an LLM as judge?
 
 An **LLM judge** is a model prompted to grade another model's output. Use it for qualities code
 can't check: tone, helpfulness, whether an answer is grounded in the sources, whether a plan
@@ -404,7 +448,7 @@ Known biases to watch for:
 | **Self-preference** | Rates output from its own model family higher | Use a different model as judge, or check against humans |
 | **Leniency** | Passes nearly everything | Add clear FAIL examples; measure the true negative rate |
 
-## 9. Case study: evals for a travel agent
+## 10. Case study: evals for a travel agent
 
 Imagine an agent that plans and books trips. A user writes something like *"Find me a
 4-day trip to Lisbon in May for two, under $2,000 total, we like food and walking, no red-eye
@@ -484,7 +528,7 @@ tracked as rates.
 - **Turn new failures into cases.** When a user reports a wrong booking, it becomes a test.
 - **Re-check the judges** whenever you change their prompt or model.
 
-## 10. Case study: evals for a personal agent
+## 11. Case study: evals for a personal agent
 
 A personal agent works across one person's email, calendar, messages, and notes. It triages the
 inbox, drafts replies, schedules meetings, sets reminders, and remembers preferences. The same
