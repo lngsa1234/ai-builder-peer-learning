@@ -1,6 +1,6 @@
 ---
 title: "AI evals: what they are, how to build test data, and how to design an LLM judge"
-description: "Ten questions about evaluating AI products, from static checks and synthetic data to writing a judge you can trust, with eval plans for a travel agent and a personal agent."
+description: "Ten questions about evaluating AI products, from static checks and synthetic data to writing a judge you can trust, with case studies on a travel agent, a personal agent, and Meta's Muse."
 date: 2026-12-12
 tags: [evals, llm-as-judge, agents, testing]
 course: ai-evals-in-practice
@@ -11,8 +11,8 @@ questions, the same prompt can give a different answer tomorrow, and a small pro
 fix one thing while quietly breaking three others. **Evals** are how you find out whether it
 actually works, and whether today's change made it better or just different.
 
-These are my notes on ten questions, followed by two worked examples: eval plans for a travel
-booking agent and for a personal agent.
+These are my notes on ten questions, followed by three case studies: eval plans for a travel
+booking agent and for a personal agent, and how Meta tested its Muse agent before launch.
 
 ## 1. What is AI evals?
 
@@ -627,6 +627,66 @@ Split checks into two groups:
 - **Use the user's own feedback as eval data.** An edited draft, a rejected suggestion, or an undone action is a labeled example of what they wanted.
 - **Eval memory over time.** Run multi-session cases: tell the agent a preference on day 1, change it on day 5, and check day 8.
 - **Re-run the gates after every new connector or tool**, since each one adds new ways to act and new places to leak.
+
+## 13. Case study: how Meta tested Muse before launch
+
+Muse is Meta's personal agent: it works across a user's apps and accounts, browses the web, and
+takes actions on their behalf. Meta hasn't published a full test plan, but public interviews with
+Alexandr Wang and press coverage of the launch describe the main pieces. It's a useful real-world
+example because it uses almost every idea in this note.
+
+**1. A capability scorecard as the launch gate**
+
+- The team listed **more than 100 behaviors and capabilities** the ideal personal agent needed, and built an eval for each one.
+- Each row had **two bars**: a minimum that blocks launch, and a higher bar that counts as good.
+- They trained against the rows that were weak and reviewed whatever was still failing.
+- A model checkpoint that passed about 80 rows and failed about 20 was judged **"not good enough."** The first version that was green across the board also felt better in hands-on use than anything before it.
+
+This is evals by feature with ship bars (section 9), applied at full scale: no single overall
+score, and no launch until every row clears its minimum.
+
+**2. A/B tests across model versions**
+
+Comparing model versions with real users showed that the experience tracks model quality closely,
+especially **how reliably the agent finishes tasks** and **whether it checks back with the user
+when it needs guidance**. Those are goal completion and "asks when unclear" checks (sections 8
+and 11).
+
+**3. Dogfooding that surfaced real failures**
+
+Internal use found the kinds of failures only real traces reveal (section 7):
+
+| What happened | Failure type | Check it suggests |
+|---|---|---|
+| Users were logged out and had to sign in again repeatedly | Reliability of connectors | Session and auth checks across long runs |
+| A monitoring task silently stopped refreshing after about 15 minutes | Silent failure, no error reported | Long-running task tests; "report failures" trajectory check |
+| A photo search reached into photos outside its intended scope | Acting outside permissions | Scope check on every data access |
+
+Launch was reportedly pushed back to fix security issues and meet minimum safety requirements: the
+scorecard's "blocks launch" bar doing its job.
+
+**4. Safety built into the system, not just the prompt**
+
+Most of Muse's safety measures are deterministic code around the model, the "hard guarantees go
+in code" idea from section 3:
+
+- **Isolation**: each user's agent runs in its own cloud VM with its own data and credentials.
+- **A monitoring agent** watches actions and asks the user before high-risk ones.
+- **Credential placeholders**: the agent only sees stand-in tokens; real credentials are added at the network boundary.
+- **A restricted browser**: it reads the page structure and can't run JavaScript.
+- **Filtered email**: one-time passcodes and password-reset links are hidden from the agent by default.
+
+**5. Testing continued after launch**
+
+Meta extended its bug bounty to Muse, with the largest rewards for prompt injection attacks.
+Outside researchers become a standing red team, and every valid report becomes a new test case.
+
+**What to take from it**
+
+- **Write the scorecard first.** A list of required behaviors, each with an eval and a launch bar, turns "is it ready?" into a checklist.
+- **Gate on the weakest row, not the average.** 80% of rows green is a failing grade.
+- **Dogfood long and messy tasks.** Silent failures and scope leaks show up in real use, not in short test cases.
+- **Put the rules that must always hold in code**, and keep testing them after launch.
 
 ## Putting it together
 
