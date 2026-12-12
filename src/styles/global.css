@@ -306,3 +306,8 @@ main.wide { max-width: 56rem; }
 a.chip { color: var(--fg); }
 a.chip:hover { text-decoration: none; border-color: var(--accent); }
 @media (max-width: 640px) { .qa { padding: 1.25rem; border-radius: 16px; } }
+
+/* Tables in notes */
+.prose table { width: 100%; border-collapse: collapse; margin: 1.25rem 0; font-size: 0.92rem; display: block; overflow-x: auto; }
+.prose th, .prose td { text-align: left; vertical-align: top; padding: 0.55rem 0.7rem; border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent); }
+.prose th { font-weight: 600; border-bottom-width: 2px; }
