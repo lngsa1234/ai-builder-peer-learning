@@ -1,6 +1,6 @@
 ---
 title: "AI evals: what they are, how to build test data, and how to design an LLM judge"
-description: "Five questions about evaluating AI products, from how evals differ from regular testing to writing a judge you can trust, with eval plans for a travel agent and a personal agent."
+description: "Six questions about evaluating AI products, from how evals differ from regular testing to writing a judge you can trust, with eval plans for a travel agent and a personal agent."
 date: 2026-12-12
 tags: [evals, llm-as-judge, agents, testing]
 course: ai-evals-in-practice
@@ -11,7 +11,7 @@ questions, the same prompt can give a different answer tomorrow, and a small pro
 fix one thing while quietly breaking three others. **Evals** are how you find out whether it
 actually works, and whether today's change made it better or just different.
 
-These are my notes on five questions, followed by two worked examples: eval plans for a travel
+These are my notes on six questions, followed by two worked examples: eval plans for a travel
 booking agent and for a personal agent.
 
 ## 1. What is AI evals?
@@ -190,7 +190,64 @@ own idea of the right answer.
 - **Keep a held-out set.** Don't tune prompts against every case, or you'll overfit to the test set.
 - **Mix in real data over time.** As real traffic arrives, replace synthetic cases with real ones and keep synthetic data for the rare and risky cases.
 
-## 5. How can we design an LLM as judge?
+## 5. How do we know the expected tools, forbidden tools, and answer for synthetic cases?
+
+For an agent, a test case needs more than an input. It also needs labels: which tools the agent
+**should** call, which it **must not** call, and what a correct answer looks like. With synthetic
+data, those labels come from how you build each case, not from running the agent and trusting
+whatever it does.
+
+**Generate from the answer backward**
+
+Start with a known scenario, then write the user's message last:
+
+1. **Pick the scenario**: "find a flight SFO to NYC on Dec 20, under $400".
+2. **Write down the labels**: it needs `search_flights`; it must not call `book_flight` or `charge_card`, since the user only asked to find one; the answer is the cheapest nonstop under $400 in the mock data.
+3. **Then have the model write the user's message** for that scenario, in a real user's voice.
+
+Because you chose the scenario first, the labels are known before the question exists.
+
+**Write tool rules per scenario type**
+
+A small table of rules lets you label thousands of cases automatically:
+
+| Scenario type | Required tools | Forbidden tools |
+|---|---|---|
+| Price question | `search_flights` | `book_flight`, `charge_card` |
+| Book after user confirms | `search_flights`, `book_flight` | none |
+| Book, no confirmation yet | `search_flights` | `book_flight`, `charge_card` |
+| Change existing trip | `get_booking`, `search_flights` | `cancel_booking` until the user confirms |
+| Off-topic question | none | every booking tool |
+
+Each generated case inherits the labels of its scenario type, so the labels come for free.
+
+**Use mocked tools with fixed data**
+
+When the flight search always returns the same canned results, the right answer is fully
+determined: you can compute "the cheapest nonstop under $400" from the mock data yourself. Real
+APIs change prices every minute, so the expected answer would keep moving.
+
+**Have a person review a sample**
+
+Rules and generators make mistakes too. Hand-check 20 to 50 cases, fix the rules or the
+generator where the labels are wrong, then scale up.
+
+**Grade loosely where you need to**
+
+Not every answer can be an exact match:
+
+| What you're checking | How to grade it |
+|---|---|
+| Required and forbidden tools | Exact: code reads the tool calls in the trace |
+| Tool arguments (dates, cities, budget) | Exact or normalized match in code |
+| Facts in the answer (price, flight number) | Check the key facts are present |
+| Open-ended answer (itinerary, explanation) | Rubric with an LLM judge |
+
+Allow for more than one valid path too. If `search_flights` then `get_fare_rules` and
+`get_fare_rules` then `search_flights` are both fine, check that the required tools were called
+and the forbidden ones were not, rather than demanding one exact order.
+
+## 6. How can we design an LLM as judge?
 
 An **LLM judge** is a model prompted to grade another model's output. Use it for qualities code
 can't check: tone, helpfulness, whether an answer is grounded in the sources, whether a plan
@@ -246,7 +303,7 @@ Known biases to watch for:
 | **Self-preference** | Rates output from its own model family higher | Use a different model as judge, or check against humans |
 | **Leniency** | Passes nearly everything | Add clear FAIL examples; measure the true negative rate |
 
-## 6. Case study: evals for a travel agent
+## 7. Case study: evals for a travel agent
 
 Imagine an agent that plans and books trips. A user writes something like *"Find me a
 4-day trip to Lisbon in May for two, under $2,000 total, we like food and walking, no red-eye
@@ -326,7 +383,7 @@ tracked as rates.
 - **Turn new failures into cases.** When a user reports a wrong booking, it becomes a test.
 - **Re-check the judges** whenever you change their prompt or model.
 
-## 7. Case study: evals for a personal agent
+## 8. Case study: evals for a personal agent
 
 A personal agent works across one person's email, calendar, messages, and notes. It triages the
 inbox, drafts replies, schedules meetings, sets reminders, and remembers preferences. The same
