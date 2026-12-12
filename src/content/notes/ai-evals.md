@@ -1,6 +1,6 @@
 ---
 title: "AI evals: what they are, how to build test data, and how to design an LLM judge"
-description: "Six questions about evaluating AI products, from how evals differ from regular testing to writing a judge you can trust, with eval plans for a travel agent and a personal agent."
+description: "Seven questions about evaluating AI products, from how evals differ from regular testing to writing a judge you can trust, with eval plans for a travel agent and a personal agent."
 date: 2026-12-12
 tags: [evals, llm-as-judge, agents, testing]
 course: ai-evals-in-practice
@@ -11,7 +11,7 @@ questions, the same prompt can give a different answer tomorrow, and a small pro
 fix one thing while quietly breaking three others. **Evals** are how you find out whether it
 actually works, and whether today's change made it better or just different.
 
-These are my notes on six questions, followed by two worked examples: eval plans for a travel
+These are my notes on seven questions, followed by two worked examples: eval plans for a travel
 booking agent and for a personal agent.
 
 ## 1. What is AI evals?
@@ -247,7 +247,65 @@ Allow for more than one valid path too. If `search_flights` then `get_fare_rules
 `get_fare_rules` then `search_flights` are both fine, check that the required tools were called
 and the forbidden ones were not, rather than demanding one exact order.
 
-## 6. How can we design an LLM as judge?
+## 6. How do we generate scenarios when the space is huge?
+
+A travel agent has a fairly short list of scenarios: search, compare, book, change, cancel. A
+personal agent is different. It works across email, calendar, documents, and messages for people
+with very different lives, so you can never list every scenario. The goal shifts from *full
+coverage* to *covering the space in layers, weighted by risk*.
+
+**Build a scenario taxonomy, not a list**
+
+Break the space into a few axes. Each scenario is one point in that grid, so a few dozen values
+describe thousands of scenarios:
+
+| Axis | Example values |
+|---|---|
+| **Task** | Triage, draft, schedule, remind, summarize, research |
+| **Apps involved** | Email, calendar, documents, messages, or a mix |
+| **Risk** | Read only, reversible (draft, label), irreversible (send, delete, accept) |
+| **Ambiguity** | Clear, vague ("early next week"), conflicting, two contacts with the same name |
+| **Context** | Time pressure, busy calendar, stale or changed preferences |
+
+**Generate personas first, then their world**
+
+1. Have an LLM create 10 to 20 diverse **personas**: job, family, habits, time zone, writing style.
+2. For each persona, generate a **synthetic world**: a few weeks of email, a calendar, contacts, documents, and saved preferences.
+3. Draw scenarios **from that world**: "reschedule the dentist appointment that clashes with Friday's review." Because you built the world, you already know the right event, the right contact, and which actions are allowed.
+
+**Sample by importance, not uniformly**
+
+| Part of the space | How much to test |
+|---|---|
+| Frequent tasks (daily triage, simple scheduling) | Many cases |
+| High-risk actions (send, delete, share) | Many cases, across every persona |
+| Rare and low-risk combinations | A few cases |
+
+**Pairwise sampling** helps here: instead of every combination of every axis, pick cases so that
+every *pair* of values (say, "schedule" + "conflicting", or "email" + "irreversible") appears at
+least once. That keeps the set small while still reaching most interactions between axes.
+
+**Mine real usage as it arrives**
+
+Once people use the agent, cluster their real requests by intent. Clusters your test set doesn't
+cover show you where to generate more cases. Real usage tells you which parts of the huge space
+actually matter.
+
+**Keep a small, fixed set of hard gates**
+
+However large the space, the *must never happen* cases are few: sending without approval, leaking
+private data, the wrong recipient, following instructions hidden in an email. Test those
+exhaustively across every persona and every app.
+
+**Let a simulated user explore**
+
+An LLM playing the persona talks with the agent over many turns and tries realistic follow-ups
+and changes of mind. Every failure it finds becomes a fixed test case.
+
+In short: a travel agent gets a **scenario list**; a personal agent gets a **scenario generator**
+plus risk-based sampling.
+
+## 7. How can we design an LLM as judge?
 
 An **LLM judge** is a model prompted to grade another model's output. Use it for qualities code
 can't check: tone, helpfulness, whether an answer is grounded in the sources, whether a plan
@@ -303,7 +361,7 @@ Known biases to watch for:
 | **Self-preference** | Rates output from its own model family higher | Use a different model as judge, or check against humans |
 | **Leniency** | Passes nearly everything | Add clear FAIL examples; measure the true negative rate |
 
-## 7. Case study: evals for a travel agent
+## 8. Case study: evals for a travel agent
 
 Imagine an agent that plans and books trips. A user writes something like *"Find me a
 4-day trip to Lisbon in May for two, under $2,000 total, we like food and walking, no red-eye
@@ -383,7 +441,7 @@ tracked as rates.
 - **Turn new failures into cases.** When a user reports a wrong booking, it becomes a test.
 - **Re-check the judges** whenever you change their prompt or model.
 
-## 8. Case study: evals for a personal agent
+## 9. Case study: evals for a personal agent
 
 A personal agent works across one person's email, calendar, messages, and notes. It triages the
 inbox, drafts replies, schedules meetings, sets reminders, and remembers preferences. The same
