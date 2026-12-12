@@ -112,31 +112,58 @@ What is new:
 - **Thinking in rates.** You track pass rates per failure type and watch them move, instead of expecting 100%.
 - **Testing the whole trajectory for agents.** An agent can reach the right answer the wrong way (an extra booking, a skipped confirmation), so you check the steps, not only the final message.
 
-## 4. How can we generate an evaluation test data set?
+## 4. How can we generate a synthetic test data set?
 
-A good test set is small, realistic, and aimed at the ways your product fails. Start with 50 to
-100 cases; that is enough to see patterns and cheap enough to review by hand.
+Real user data is the best test data, but you often don't have enough of it: the product isn't
+launched yet, the rare cases barely show up, or the data is too private to use. **Synthetic
+data** fills those gaps. You use an LLM to write realistic test inputs on purpose, aimed at the
+situations you need to cover. Start with 50 to 100 cases; that is enough to see patterns and
+cheap enough to review by hand.
 
-**Where the cases come from**
+**Why use synthetic data**
 
-| Source | How | Good for |
-|---|---|---|
-| **Real usage** | Sample production logs, support tickets, or beta-user sessions | The most realistic cases; always start here if you have any traffic |
-| **Hand-written** | You and domain experts write the cases you know are hard | Edge cases and the "must never happen" cases |
-| **Synthetic (LLM-generated)** | Have a model write inputs from a structured plan (below) | Filling gaps when you have little or no real data |
-| **Failures you've seen** | Every bug report or bad trace becomes a case | Regression tests |
-| **Adversarial** | Prompt injection, off-topic asks, abusive or confusing input | Safety and guardrails |
+| Situation | How synthetic data helps |
+|---|---|
+| **Cold start** | You can test before the first real user shows up |
+| **Rare but important cases** | Write 20 "angry customer with a missing order number" cases instead of waiting months for them |
+| **Private data** | Fake personas and fake inboxes stand in for real ones |
+| **Safety testing** | Generate prompt injections, off-topic asks, and abusive input in bulk |
+| **Agents** | Simulated users and mock tool data make multi-step runs repeatable |
 
-**Generate synthetic data with dimensions, not "give me 100 questions"**
+**Generate with dimensions, not "give me 100 questions"**
 
 Asking a model for "100 test questions" gives you 100 versions of the same polite, average
 question. Instead:
 
 1. **List the dimensions** that change how the product should behave. For a support bot that might be *user type*, *intent*, and *difficulty*.
 2. **Pick values for each**, for example user type: new customer, long-time customer, angry customer.
-3. **Combine them into tuples**, like (angry customer, refund request, missing order number). Choose combinations on purpose so rare but important ones are covered.
+3. **Combine them into tuples**, like (angry customer, refund request, missing order number). Choose combinations on purpose so rare but important ones are covered, not every possible combination.
 4. **Have the model write one realistic input per tuple**, in a real user's voice, with typos and missing details where that's natural.
 5. **Read every case** and throw out anything unrealistic. Synthetic data is a draft, not a finished test set.
+
+A generation prompt for step 4 can be as simple as:
+
+```text
+Write one message a real customer might send to an online store's support chat.
+
+User type: angry customer
+Intent: refund request
+Difficulty: does not have the order number
+
+Write it the way people actually type in a chat: short, informal, maybe a typo.
+Don't mention the labels above. Return only the message.
+```
+
+**Other ways to generate synthetic cases**
+
+| Technique | How it works | Good for |
+|---|---|---|
+| **Personas** | Describe a fake user (job, goals, writing style), then have the model write as them | Variety in tone and needs |
+| **Variations of real seeds** | Take a few real inputs and ask for rewrites: shorter, vaguer, another language, a typo | Stretching a small real data set |
+| **Perturbations** | Change one detail at a time (a date, a budget, a name) | Checking the system reacts to the detail that matters |
+| **Simulated users** | One LLM plays the user in a multi-turn conversation with your agent | Agents and chat flows |
+| **Adversarial generation** | Ask a model to try to break the system: injections, contradictions, trick questions | Safety and guardrails |
+| **Synthetic environments** | Fake inboxes, calendars, flight results, or documents for the agent's tools | Repeatable agent runs |
 
 **What each case should hold**
 
@@ -150,11 +177,18 @@ question. Instead:
 }
 ```
 
-Tips:
+Keep the inputs and the expected behavior separate. Let the model write the inputs, but have a
+person write or approve the `reference` and `checks`, or the test set just repeats the model's
+own idea of the right answer.
 
+**Quality checks before you use it**
+
+- **Realism.** Would a real user write this? Compare a sample against real data when you have some.
+- **Diversity.** Remove near-duplicates; check every dimension value actually shows up.
+- **Difficulty.** If the system passes almost everything, the cases are too easy. Add harder tuples.
 - **Label with failure types.** Tag cases with the failure they test so results tell you *what* broke.
 - **Keep a held-out set.** Don't tune prompts against every case, or you'll overfit to the test set.
-- **Refresh it.** Add new cases from production every few weeks, and retire ones that no longer reflect how people use the product.
+- **Mix in real data over time.** As real traffic arrives, replace synthetic cases with real ones and keep synthetic data for the rare and risky cases.
 
 ## 5. How can we design an LLM as judge?
 
