@@ -1,6 +1,6 @@
 ---
 title: "AI evals: what they are, how to build test data, and how to design an LLM judge"
-description: "Seven questions about evaluating AI products, from how evals differ from regular testing to writing a judge you can trust, with eval plans for a travel agent and a personal agent."
+description: "Eight questions about evaluating AI products, from how evals differ from regular testing to writing a judge you can trust, with eval plans for a travel agent and a personal agent."
 date: 2026-12-12
 tags: [evals, llm-as-judge, agents, testing]
 course: ai-evals-in-practice
@@ -11,7 +11,7 @@ questions, the same prompt can give a different answer tomorrow, and a small pro
 fix one thing while quietly breaking three others. **Evals** are how you find out whether it
 actually works, and whether today's change made it better or just different.
 
-These are my notes on seven questions, followed by two worked examples: eval plans for a travel
+These are my notes on eight questions, followed by two worked examples: eval plans for a travel
 booking agent and for a personal agent.
 
 ## 1. What is AI evals?
@@ -305,7 +305,50 @@ and changes of mind. Every failure it finds becomes a fixed test case.
 In short: a travel agent gets a **scenario list**; a personal agent gets a **scenario generator**
 plus risk-based sampling.
 
-## 7. How can we design an LLM as judge?
+## 7. How can we use logged traces and errors for evals?
+
+Synthetic data gets you started, but **traces** (the logged record of what the agent actually
+did) and **errors** are the best eval data you'll ever have. They show what real users asked and
+where the agent really broke.
+
+**What to log in each trace**
+
+| Field | Why it matters |
+|---|---|
+| User input and conversation history | The real request, in the user's words |
+| Prompt, model, and version | So you can compare before and after a change |
+| Every tool call, with arguments and results | Lets you check the trajectory, not just the answer |
+| Final answer | What the user saw |
+| User signals | Thumbs down, edits to a draft, retries, undo, handoff to a person |
+| Errors and latency | Where it broke and how slow it was |
+
+**Using traces**
+
+1. **Do error analysis on a sample.** Each week, read 50 to 100 traces: some random, some flagged by user signals. Write a plain note on what went wrong and group the notes into failure types.
+2. **Run your checks on traces.** The same code checks and LLM judges you run on the test set can score logged traces: "booked without confirmation", "named a hotel the search never returned", "ignored the budget". Production becomes a running eval.
+3. **Promote traces into test cases.** Copy the input and tool results into the test set, and have a person write the correct labels. Replay it against the new version with mocked tools set to the logged results, so the run is repeatable.
+4. **Find what's missing.** Cluster traces by intent and compare them with your test set. Clusters with no tests are where to add cases next.
+
+**Using errors**
+
+1. **Treat every error as a free label.** A tool error, schema failure, timeout, user complaint, or handoff to a person marks a trace worth reading first.
+2. **Find the root cause, not the symptom.** Wrong tool, bad arguments, misread result, missing context, or a gap in the prompt? The root cause tells you which check to write.
+
+| Error seen | Likely root cause | Check to add |
+|---|---|---|
+| `book_flight` failed: invalid date | Agent wrote "Dec 20" instead of `2026-12-20` | Code check on argument format |
+| User undid a calendar invite | Agent picked the wrong "Alex" | Judge: asks when two contacts match |
+| Answer quoted a price not in the results | Agent filled a gap from memory | Grounding judge against tool results |
+| Agent looped on a failing search | No retry limit or fallback | Trajectory check: max retries, then ask the user |
+
+3. **Turn each fixed error into a regression test**, so it can't quietly come back.
+4. **Track error rates per failure type** across releases. A jump after a model or prompt change is your early warning.
+5. **Test recovery, not just success.** Inject the same errors on purpose (an API timeout, sold-out dates, an empty result) and check the agent retries, explains, or asks the user instead of making something up.
+
+In short: traces show you *what* to test, errors show you *where to look first*, and both feed
+the same loop: read, name the failure, write a check, add the case.
+
+## 8. How can we design an LLM as judge?
 
 An **LLM judge** is a model prompted to grade another model's output. Use it for qualities code
 can't check: tone, helpfulness, whether an answer is grounded in the sources, whether a plan
@@ -361,7 +404,7 @@ Known biases to watch for:
 | **Self-preference** | Rates output from its own model family higher | Use a different model as judge, or check against humans |
 | **Leniency** | Passes nearly everything | Add clear FAIL examples; measure the true negative rate |
 
-## 8. Case study: evals for a travel agent
+## 9. Case study: evals for a travel agent
 
 Imagine an agent that plans and books trips. A user writes something like *"Find me a
 4-day trip to Lisbon in May for two, under $2,000 total, we like food and walking, no red-eye
@@ -441,7 +484,7 @@ tracked as rates.
 - **Turn new failures into cases.** When a user reports a wrong booking, it becomes a test.
 - **Re-check the judges** whenever you change their prompt or model.
 
-## 9. Case study: evals for a personal agent
+## 10. Case study: evals for a personal agent
 
 A personal agent works across one person's email, calendar, messages, and notes. It triages the
 inbox, drafts replies, schedules meetings, sets reminders, and remembers preferences. The same
