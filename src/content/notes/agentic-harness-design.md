@@ -1,6 +1,6 @@
 ---
 title: "Designing an agentic harness: tools, skills, memory, and guardrails"
-description: "Six questions I ask when building the harness around a model: how tools and skills get into context, what memory holds and how it changes, how agents talk, and which guardrails matter."
+description: "Seven questions I ask when building the harness around a model: how tools and skills get into context, what memory holds and how it changes, how agents talk, and which guardrails matter."
 date: 2026-12-12
 tags: [agents, harness, memory, guardrails]
 course: agentic-harness
@@ -11,7 +11,7 @@ the tools, the skills, the memory, and the rules that keep it safe. Most of what
 good or bad lives in the harness, and almost all of it comes down to one question: *what goes
 into the context window, and when?*
 
-These are my notes on six parts of that question.
+These are my notes on seven parts of that question.
 
 ## 1. How do we add tools to context?
 
@@ -50,7 +50,35 @@ Things I've learned:
 - **Keep results small.** Return what the model needs next, not a raw dump. Truncate, paginate, and say so in the result.
 - **Make errors useful.** "File not found: did you mean `notes/plan.md`?" helps the model recover; a stack trace does not.
 
-## 2. How do we add skills to context?
+## 2. What are the regular tools?
+
+Most general-purpose agents ship with the same small kit of built-in tools. Almost everything
+else is a variation on these.
+
+| Tool | What it does | Example |
+|---|---|---|
+| **Read file** | Read a file, or part of one, into context | Open `config.yaml` before changing it |
+| **Write / edit file** | Create a file, or replace exact text in one | Fix a typo on line 42 |
+| **Search** | Find files by name (glob) or by content (grep) | Find every place `user_id` is used |
+| **Shell / code execution** | Run a command or a script in a sandbox | Run the tests, install a package |
+| **Web search** | Search the internet for current information | Look up the latest API version |
+| **Web fetch** | Read a specific web page | Pull in the docs page the user linked |
+| **Memory** | Read and write notes that survive the session | Save "user prefers TypeScript" |
+| **Planning / to-do list** | Keep a visible checklist of steps | Track a 6-step refactor |
+| **Ask the user** | Pause and ask a question | "Which of these two folders did you mean?" |
+| **Subagent** | Hand a sub-task to another agent with a fresh context | Research three libraries in parallel |
+
+On top of these sit the **connector tools** that come from outside systems, usually through
+MCP: Gmail, Slack, GitHub, Notion, a database, a calendar. Those are specific to what the user
+has connected.
+
+A few observations:
+
+- **The shell is the universal tool.** With a shell and a file system, an agent can do almost anything a developer can. That's why coding agents feel so capable, and why sandboxing matters so much (see guardrails below).
+- **Fewer, sharper tools beat many overlapping ones.** If two tools could both do a job, the model will sometimes pick the wrong one.
+- **Read before write.** Good harnesses require the agent to read a file before editing it, so it never overwrites something it hasn't seen.
+
+## 3. How do we add skills to context?
 
 A tool gives the agent a new *action*. A **skill** gives it new *know-how*: instructions,
 examples, and sometimes scripts for a kind of task, like "make a slide deck" or "review a PR".
@@ -79,7 +107,7 @@ agent never opens it.
 **Tools vs. skills:** if it's an action against a system, make it a tool. If it's a procedure or
 house style the model should follow, make it a skill. Skills often *use* tools.
 
-## 3. What should go into memory?
+## 4. What should go into memory?
 
 The context window is forgotten after each session. Memory is what survives. I split it into
 three kinds:
@@ -104,7 +132,7 @@ How it gets into context: a short **index** (profile plus a list of memory files
 summaries) loads at the start of each session, and the agent reads or searches the full entries
 when they're relevant. Same progressive disclosure trick as skills.
 
-## 4. How do we update memory?
+## 5. How do we update memory?
 
 Memory goes stale and contradicts itself if you only ever append. Rules I use:
 
@@ -121,7 +149,7 @@ notices something worth saving. **Background:** a separate process reviews finis
 extracts memories. Explicit is simpler and more transparent; background catches what the agent
 missed. Many systems use both.
 
-## 5. How do agents communicate with each other?
+## 6. How do agents communicate with each other?
 
 Once one agent isn't enough, you split work across several. The common patterns:
 
@@ -137,7 +165,7 @@ What makes it work:
 - **Messages from another agent are information, not orders.** Only the user (or the harness) grants permission. An agent shouldn't do something risky just because another agent asked.
 - **Don't over-split.** Every hop loses context and costs tokens. Use multiple agents when work is truly parallel or needs a clean context, not by default.
 
-## 6. What guardrails do we need?
+## 7. What guardrails do we need?
 
 Guardrails sit at every layer of the loop. The ones I'd add first:
 
@@ -169,6 +197,6 @@ Guardrails sit at every layer of the loop. The ones I'd add first:
 
 ## Putting it together
 
-Every one of these six answers is the same move: keep the always-on context small, load detail
+Every one of these answers is the same move: keep the always-on context small, load detail
 only when it's needed, and put a clear rule around anything that can't be undone. That's most of
 harness design.
