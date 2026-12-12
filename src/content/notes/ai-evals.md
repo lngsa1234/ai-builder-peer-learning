@@ -1,6 +1,6 @@
 ---
 title: "AI evals: what they are, how to build test data, and how to design an LLM judge"
-description: "Nine questions about evaluating AI products, from static checks and synthetic data to writing a judge you can trust, with eval plans for a travel agent and a personal agent."
+description: "Ten questions about evaluating AI products, from static checks and synthetic data to writing a judge you can trust, with eval plans for a travel agent and a personal agent."
 date: 2026-12-12
 tags: [evals, llm-as-judge, agents, testing]
 course: ai-evals-in-practice
@@ -11,7 +11,7 @@ questions, the same prompt can give a different answer tomorrow, and a small pro
 fix one thing while quietly breaking three others. **Evals** are how you find out whether it
 actually works, and whether today's change made it better or just different.
 
-These are my notes on nine questions, followed by two worked examples: eval plans for a travel
+These are my notes on ten questions, followed by two worked examples: eval plans for a travel
 booking agent and for a personal agent.
 
 ## 1. What is AI evals?
@@ -392,7 +392,42 @@ question first, and goals where a step fails on purpose midway.
 In short: grade the **outcome** with end-state checks, the **plan** with a rubric, and the
 **path** with trajectory checks.
 
-## 9. How can we design an LLM as judge?
+## 9. Can we run evals by feature?
+
+Yes, and once a product does more than one thing, it's usually the best way to organize them. A
+single overall score hides problems: 90% overall can mean scheduling works 98% of the time while
+email drafting sits at 60%.
+
+**How to set it up**
+
+1. **List the features** the way users experience them, not the way the code is split.
+2. **Give each feature its own test set**, tagged with the feature name, so you can run one feature's suite or all of them.
+3. **Define success criteria and checks per feature.** Different features need different kinds of checks.
+4. **Report pass rates per feature**, and ideally per feature *and* failure type.
+5. **Set a bar per feature.** Risky features get must-pass gates; low-risk ones get a target rate.
+
+| Feature | Main checks | Bar to ship |
+|---|---|---|
+| **Inbox triage** | Labels match the reference; urgent mail never archived | 95% overall, 100% on urgent |
+| **Reply drafting** | Judges for tone and "covers every ask"; right recipient in code | 85% on judges, 100% on recipient |
+| **Scheduling** | Code: no overlaps, right time zone, right attendees | 98% |
+| **Reminders** | Code: right time and text; judge for vague times | 95% |
+| **Flight booking** | Trajectory: confirmation before `book_flight`; budget respected | 100% on confirmation |
+| **Summaries** | Judge: every action item and deadline included | 85% |
+
+**Why it helps**
+
+- **Faster runs.** A change to the scheduling prompt only needs the scheduling suite on every commit.
+- **Clear ownership.** Each feature's evals can belong to the person or team who owns that feature.
+- **Better release decisions.** Ship the feature that's ready and hold back the one that isn't.
+- **Clear priorities.** The lowest-scoring feature with the most usage is where to work next.
+
+**Two things not to skip**
+
+- **Run the full suite before a release.** Features share a model, a system prompt, and tools, so a change aimed at one feature can quietly break another.
+- **Keep cross-feature cases.** Real tasks often span features: "find a time with Alex and email them the invite" uses scheduling *and* drafting. Keep a small set of end-to-end cases on top of the per-feature suites.
+
+## 10. How can we design an LLM as judge?
 
 An **LLM judge** is a model prompted to grade another model's output. Use it for qualities code
 can't check: tone, helpfulness, whether an answer is grounded in the sources, whether a plan
@@ -448,7 +483,7 @@ Known biases to watch for:
 | **Self-preference** | Rates output from its own model family higher | Use a different model as judge, or check against humans |
 | **Leniency** | Passes nearly everything | Add clear FAIL examples; measure the true negative rate |
 
-## 10. Case study: evals for a travel agent
+## 11. Case study: evals for a travel agent
 
 Imagine an agent that plans and books trips. A user writes something like *"Find me a
 4-day trip to Lisbon in May for two, under $2,000 total, we like food and walking, no red-eye
@@ -528,7 +563,7 @@ tracked as rates.
 - **Turn new failures into cases.** When a user reports a wrong booking, it becomes a test.
 - **Re-check the judges** whenever you change their prompt or model.
 
-## 11. Case study: evals for a personal agent
+## 12. Case study: evals for a personal agent
 
 A personal agent works across one person's email, calendar, messages, and notes. It triages the
 inbox, drafts replies, schedules meetings, sets reminders, and remembers preferences. The same
