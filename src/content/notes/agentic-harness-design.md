@@ -144,6 +144,18 @@ Memory goes stale and contradicts itself if you only ever append. Rules I use:
 - **Let the user see and correct it.** Explicit "forget this" and "remember this" should always work.
 - **Compact over time.** Periodically merge, dedupe, and drop entries that no longer matter, and keep each file small.
 
+### How often is memory updated?
+
+There's no fixed schedule. Most harnesses update memory at a few set moments:
+
+- **Right away**, when the user says "remember this" or corrects the agent.
+- **At the end of a task or session**, when the agent writes down any lasting facts or preferences it learned.
+- **When the context window fills up**, when older turns get summarized and the key points are saved.
+- **In a periodic background pass**, for example nightly, that merges duplicates and prunes stale facts.
+
+The three kinds change at different speeds: profile and preferences change rarely, while facts
+and task state change often.
+
 There are two styles of update. **Explicit:** the agent calls `memory_write` as a tool when it
 notices something worth saving. **Background:** a separate process reviews finished sessions and
 extracts memories. Explicit is simpler and more transparent; background catches what the agent
