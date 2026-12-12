@@ -1,6 +1,6 @@
 ---
 title: "AI evals: what they are, how to build test data, and how to design an LLM judge"
-description: "Nine questions about evaluating AI products, from how evals differ from regular testing to writing a judge you can trust, with eval plans for a travel agent and a personal agent."
+description: "Nine questions about evaluating AI products, from static checks and synthetic data to writing a judge you can trust, with eval plans for a travel agent and a personal agent."
 date: 2026-12-12
 tags: [evals, llm-as-judge, agents, testing]
 course: ai-evals-in-practice
@@ -54,63 +54,63 @@ honest.
 - **A shift in users**, like a new market, language, or customer type.
 - **A spike in complaints** or a drop in a production metric.
 
-## 3. How is AI evals different from traditional testing and verification & validation?
+## 3. How can we do static checks, like traditional verification and validation?
 
 Traditional engineering splits quality into two questions:
 
 - **Verification**: *did we build the product right?* Does it meet its written spec?
 - **Validation**: *did we build the right product?* Does it do what users actually need?
 
-The classic **V-model** pairs each design step with a check: requirements with acceptance
-testing, system design with system testing, module design with integration and unit testing.
-Alongside sit reviews, static analysis, requirements traceability, and in safety-critical
-fields, formal verification that proves a property always holds.
+A big part of traditional verification is **static**: reviews, linters, type checks, and static
+analysis that find defects *without running the program*. An AI system can't be fully checked
+this way, because its behavior only shows up when the model runs. But everything *around* the
+model (prompts, tool definitions, permissions, configs, code, and the test data itself) is
+ordinary text and code, and you can check it statically. These checks are cheap, fast, and
+deterministic, so they run on every change before any eval.
 
-Here's how those methods map to AI:
+**What you can check without running the model**
 
-| Traditional V&V method | What it checks | AI equivalent | What changes |
-|---|---|---|---|
-| **Unit tests** | One function gives the expected output | Code checks on one step: valid JSON, right tool, right argument format | Still exact, but only for the structured parts |
-| **Integration tests** | Components work together | Trajectory checks: the agent calls tools in a sensible order and uses their results | The path can vary between runs |
-| **System tests** | The whole product meets the spec | Offline eval suite over the full test set | Scored as pass rates, not all-or-nothing |
-| **Acceptance tests (validation)** | Users' needs are met | Human review, expert grading, A/B tests, user feedback | Needed far more often, because "good" is fuzzy |
-| **Requirements traceability** | Each requirement has a test | Each failure type has a check | Requirements come from error analysis, not just a spec written up front |
-| **Static analysis / code review** | Find defects without running | Prompt and tool-description review, red-teaming | No compiler for prompts; reviews are manual |
-| **Formal verification** | Prove a property always holds | Not possible for the model itself | Put hard guarantees in code *around* the model (permissions, schema validation, confirmation gates) |
-| **Regression tests** | Old bugs stay fixed | Past failures kept in the test set | Model upgrades can regress things no code changed |
-| **Operational monitoring** | Runtime health | Scoring sampled production traffic | Quality can drift as users and models change |
-
-The biggest shift is that **verification gets weaker and validation gets more important**. You
-can't fully specify "a good answer" in advance, so you can't fully verify against a spec. Much
-of the work moves to validation: looking at real outputs, learning what users count as good,
-and turning that into checks.
-
-Traditional software is **deterministic**: the same input gives the same output, so a test can
-assert one exact answer. AI output is **probabilistic and open-ended**: there are many good
-answers, many bad ones, and the same input can give either.
-
-| | Traditional testing | AI evals |
+| What to check | Static checks | Catches |
 |---|---|---|
-| **Output** | One correct answer | Many acceptable answers |
-| **Same input twice** | Same result | Can differ, so you run it more than once |
-| **Assertion** | `assert result == expected` | A rubric, a judge, or a range of acceptable results |
-| **Result** | Pass or fail; one failure is a bug | A pass rate; 92% may be fine, 70% is not |
-| **Coverage** | Code paths and branches | Kinds of user intent, edge cases, and failure types |
-| **Who defines "correct"** | The spec | Domain experts, often by reviewing real outputs |
-| **When it's done** | Tests pass, ship | Never done: users and models keep changing |
-| **What breaks it** | A code change | A code change, a prompt edit, a model upgrade, new user behavior |
+| **Prompts** | Lint for required sections (role, rules, output format); no contradictions; no secrets or personal data; token count under budget; every `{variable}` filled | A missing rule, a leaked API key, a prompt that grew too long |
+| **Tool definitions** | Valid JSON Schema; every tool has a description; required fields and enums set; no two tools with overlapping descriptions | The model picking the wrong tool, or sending bad arguments |
+| **Permissions and policy** | Risky tools (`send`, `delete`, `pay`, `book`) are marked as needing confirmation; least-privilege scopes; allowlist of hosts | An agent that can act without approval |
+| **Output contracts** | Typed response schema (e.g. Pydantic or Zod); parsers and validators exist for every structured output | Broken JSON reaching the user or the next step |
+| **Agent code and config** | Type checks, linters, unit tests on the harness; model name and parameters pinned; retry and step limits set | Infinite loops, silent model upgrades, unhandled tool errors |
+| **Context and retrieval** | Source documents are current, deduplicated, and access-controlled; chunk sizes within limits | Stale answers, data shown to the wrong user |
+| **Test data and judges** | Every case has labels and a failure tag; no duplicates; held-out set kept separate; judge prompts have PASS and FAIL examples | A test set that can't actually catch failures |
 
-What carries over from regular testing:
+**Reviews still count as static checks**
 
-- **Unit-style checks still matter.** Is the output valid JSON? Did the agent call the right tool with a date in the right format? Is the price a number? These are plain code checks and they should be the first layer.
-- **Regression suites still matter.** Every bug you fix becomes a test case so it can't quietly come back.
-- **Validation still matters.** Schema checks, guardrails, and limits catch bad output at runtime. Evals measure quality; validation blocks broken output from reaching users.
+- **Prompt review**, like code review: a second person reads every prompt and tool description change before it ships.
+- **Threat modeling and red-team review**: walk through where untrusted content (web pages, emails, files) enters the context, and what the agent could do if it followed an instruction hidden there.
+- **Requirements traceability**: every failure type from error analysis maps to at least one check, and every check maps back to a failure type or a requirement.
 
-What is new:
+**Hard guarantees go in code, not in the prompt**
 
-- **Judging quality.** "Is this itinerary actually good for a family with a toddler?" needs a rubric and a judge, not an equals sign.
-- **Thinking in rates.** You track pass rates per failure type and watch them move, instead of expecting 100%.
-- **Testing the whole trajectory for agents.** An agent can reach the right answer the wrong way (an extra booking, a skipped confirmation), so you check the steps, not only the final message.
+Formal verification can prove that code always behaves a certain way; it can't prove that about
+a model. So put the rules that must *always* hold in deterministic code around the model, where
+static checks and normal tests can verify them:
+
+- A confirmation gate in the harness before any booking or send, not just "always ask first" in the prompt.
+- Schema validation on every tool call before it runs.
+- Budgets, step limits, and timeouts enforced by the loop.
+- Allowlists for hosts, recipients, and file paths.
+
+**Where static checks stop**
+
+Static checks *verify* the parts you wrote. They can't tell you whether the model's answers are
+good, which is *validation*, and for AI it carries most of the weight. That's what the rest of
+this note is about: test data, judges, traces, and case studies. A practical order is static
+checks first (seconds, on every commit), then the offline eval suite (minutes), then human review
+and production monitoring.
+
+| Layer | Runs the model? | Speed | Answers |
+|---|---|---|---|
+| **Static checks** | No | Seconds | "Is everything around the model built right?" |
+| **Code checks on outputs** | Yes | Minutes | "Is the output well-formed and within the rules?" |
+| **LLM judges and human review** | Yes | Minutes to days | "Is the output actually good?" |
+| **Production monitoring** | Yes, on real traffic | Ongoing | "Is it still good for real users?" |
 
 ## 4. How can we generate a synthetic test data set?
 
