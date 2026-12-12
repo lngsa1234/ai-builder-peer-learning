@@ -1,6 +1,6 @@
 ---
 title: "AI evals: what they are, how to build test data, and how to design an LLM judge"
-description: "Four questions about evaluating AI products, from how evals differ from regular testing to writing a judge you can trust, with eval plans for a travel agent and a personal agent."
+description: "Five questions about evaluating AI products, from how evals differ from regular testing to writing a judge you can trust, with eval plans for a travel agent and a personal agent."
 date: 2026-12-12
 tags: [evals, llm-as-judge, agents, testing]
 course: ai-evals-in-practice
@@ -11,7 +11,7 @@ questions, the same prompt can give a different answer tomorrow, and a small pro
 fix one thing while quietly breaking three others. **Evals** are how you find out whether it
 actually works, and whether today's change made it better or just different.
 
-These are my notes on four questions, followed by two worked examples: eval plans for a travel
+These are my notes on five questions, followed by two worked examples: eval plans for a travel
 booking agent and for a personal agent.
 
 ## 1. What is AI evals?
@@ -23,21 +23,38 @@ An **eval** is a repeatable way to measure the quality of an AI system's output 
 - **A way to score**: a code check, an LLM judge, or a human reviewer that turns each output into a result like pass/fail or a 1 to 5 score.
 - **A result you track over time**: a pass rate per quality you care about, compared before and after every change.
 
-Evals show up at three points in a product's life:
+## 2. When do we conduct evals?
 
-| When | What it looks like | What it answers |
+Not once at the end. Evals run through the whole life of the product, and each stage asks a
+different question:
+
+| Stage | What you do | What it answers |
 |---|---|---|
+| **Before building** | Read 50 to 100 real outputs (or a prototype's) and name the failures; agree what "good" means | "What should we measure?" |
 | **While building** | Run the test set on every prompt, model, or tool change | "Did this change help or hurt?" |
-| **Before release** | A larger offline run, plus human review of a sample | "Is this good enough to ship?" |
-| **In production** | Score a sample of real traffic, watch user feedback and failures | "Is it still working for real users?" |
+| **Before release** | A larger offline run, must-pass checks, plus human review of a sample | "Is this good enough to ship?" |
+| **In production** | Score a sample of real traffic, watch user feedback, A/B test changes | "Is it still working for real users?" |
+| **After an incident** | Turn the failure into a test case and add it to the suite | "Will this come back?" |
 
-The most useful habit is to **start with error analysis, not metrics**. Read 50 to 100 real
-outputs, write down what went wrong in plain words, and group those notes into failure types
-("picked the wrong date", "ignored the budget", "made up a hotel"). Each failure type that keeps
-coming back becomes an eval. Generic scores like "helpfulness" or "coherence" rarely tell you
-what to fix.
+**Start with error analysis, not metrics.** Before you write a single check, read real outputs,
+write down what went wrong in plain words, and group those notes into failure types ("picked the
+wrong date", "ignored the budget", "made up a hotel"). Each failure type that keeps coming back
+becomes an eval. Generic scores like "helpfulness" or "coherence" rarely tell you what to fix.
 
-## 2. How is AI evals different from traditional testing and verification & validation?
+**Offline vs. online.** *Offline* evals run on a fixed test set before you ship, so results are
+comparable from run to run. *Online* evals run on live traffic after you ship, so they catch
+what your test set didn't imagine. You need both: offline to move fast safely, online to stay
+honest.
+
+**Events that should always trigger a full run:**
+
+- **A model upgrade or switch**, even a "minor" version. Behavior can change in places no code touched.
+- **A prompt or tool-description change**, however small.
+- **A new tool, connector, or data source**, since each adds new ways to fail.
+- **A shift in users**, like a new market, language, or customer type.
+- **A spike in complaints** or a drop in a production metric.
+
+## 3. How is AI evals different from traditional testing and verification & validation?
 
 Traditional engineering splits quality into two questions:
 
@@ -95,7 +112,7 @@ What is new:
 - **Thinking in rates.** You track pass rates per failure type and watch them move, instead of expecting 100%.
 - **Testing the whole trajectory for agents.** An agent can reach the right answer the wrong way (an extra booking, a skipped confirmation), so you check the steps, not only the final message.
 
-## 3. How can we generate an evaluation test data set?
+## 4. How can we generate an evaluation test data set?
 
 A good test set is small, realistic, and aimed at the ways your product fails. Start with 50 to
 100 cases; that is enough to see patterns and cheap enough to review by hand.
@@ -139,7 +156,7 @@ Tips:
 - **Keep a held-out set.** Don't tune prompts against every case, or you'll overfit to the test set.
 - **Refresh it.** Add new cases from production every few weeks, and retire ones that no longer reflect how people use the product.
 
-## 4. How can we design an LLM as judge?
+## 5. How can we design an LLM as judge?
 
 An **LLM judge** is a model prompted to grade another model's output. Use it for qualities code
 can't check: tone, helpfulness, whether an answer is grounded in the sources, whether a plan
@@ -195,7 +212,7 @@ Known biases to watch for:
 | **Self-preference** | Rates output from its own model family higher | Use a different model as judge, or check against humans |
 | **Leniency** | Passes nearly everything | Add clear FAIL examples; measure the true negative rate |
 
-## 5. Case study: evals for a travel agent
+## 6. Case study: evals for a travel agent
 
 Imagine an agent that plans and books trips. A user writes something like *"Find me a
 4-day trip to Lisbon in May for two, under $2,000 total, we like food and walking, no red-eye
@@ -275,7 +292,7 @@ tracked as rates.
 - **Turn new failures into cases.** When a user reports a wrong booking, it becomes a test.
 - **Re-check the judges** whenever you change their prompt or model.
 
-## 6. Case study: evals for a personal agent
+## 7. Case study: evals for a personal agent
 
 A personal agent works across one person's email, calendar, messages, and notes. It triages the
 inbox, drafts replies, schedules meetings, sets reminders, and remembers preferences. The same
