@@ -392,57 +392,78 @@ question first, and goals where a step fails on purpose midway.
 In short: grade the **outcome** with end-state checks, the **plan** with a rubric, and the
 **path** with trajectory checks.
 
-## 9. Can we run evals by feature?
+## 9. How do we structure evals: agent, feature, and product?
 
-Yes, and once a product does more than one thing, it's usually the best way to organize them. A
-single overall score hides problems: 90% overall can mean scheduling works 98% of the time while
-email drafting sits at 60%.
+A single overall score hides problems: 90% overall can mean scheduling works 98% of the time
+while email drafting sits at 60%. A clearer way is to build evals **bottom-up in three levels**,
+the same way traditional testing goes from unit to integration to system tests.
 
-**How to set it up**
+**Step 0: Map your agents and features**
 
-1. **List the features** the way users experience them, not the way the code is split.
-2. **Give each feature its own test set**, tagged with the feature name, so you can run one feature's suite or all of them.
-3. **Define success criteria and checks per feature.** Different features need different kinds of checks.
-4. **Report pass rates per feature**, and ideally per feature *and* failure type.
-5. **Set a bar per feature.** Risky features get must-pass gates; low-risk ones get a target rate.
+Before writing any eval, list what you're testing:
+
+- **Agents**: each agent or sub-agent, with its job, tools, and permissions (e.g. an email agent, a calendar agent, a browser agent, an orchestrator).
+- **Capabilities and tasks**: what each agent must reliably *do* (read a thread correctly, find a free slot, fill in a form, ask before buying).
+- **Features**: what the product offers users, and which agents and capabilities each one uses.
+
+| Feature | Agents involved | Capabilities it depends on |
+|---|---|---|
+| **Inbox triage** | Email agent | Read threads, classify urgency, label |
+| **Reply drafting** | Email agent | Read threads, match the user's tone, find every ask |
+| **Scheduling** | Calendar agent, email agent | Find free slots, handle time zones, draft invites |
+| **Shopping** | Browser agent, orchestrator | Search, compare, fill in forms, ask before buying |
+
+This map tells you which evals to re-run when something changes: a change to the email agent
+touches three features.
+
+**Level 1: Agent capabilities and tasks**
+
+Test each agent on its own, with mocked tools, the way you'd unit-test a function.
+
+- **Capability evals**: one capability per test set ("reads a 20-message thread and names the latest decision").
+- **Task evals**: a single task the agent should complete start to finish ("find a 30-minute slot next week that works for both people").
+- **Checks**: mostly code checks on tool calls and outputs, plus judges for quality. Safety and permission checks live here too, since each agent has its own tools.
+
+Capabilities are reused across features, so a weak capability shows up as failures everywhere.
+Fixing it here fixes it in every feature. That's why teams like Meta's Muse built their launch
+scorecard around capabilities ("can it do X reliably?") rather than features ("did we ship X?").
+You can also train or prompt an agent on a weak capability directly.
+
+**Level 2: Features**
+
+Test each feature end to end, with its agents working together, the way you'd run integration
+tests.
 
 | Feature | Main checks | Bar to ship |
 |---|---|---|
 | **Inbox triage** | Labels match the reference; urgent mail never archived | 95% overall, 100% on urgent |
 | **Reply drafting** | Judges for tone and "covers every ask"; right recipient in code | 85% on judges, 100% on recipient |
 | **Scheduling** | Code: no overlaps, right time zone, right attendees | 98% |
-| **Reminders** | Code: right time and text; judge for vague times | 95% |
-| **Flight booking** | Trajectory: confirmation before `book_flight`; budget respected | 100% on confirmation |
-| **Summaries** | Judge: every action item and deadline included | 85% |
+| **Shopping** | Trajectory: confirmation before buying; budget respected | 100% on confirmation |
 
-**Why it helps**
+- **Handoffs between agents** are a common failure point: the orchestrator passes the wrong context, or one agent's output doesn't fit the next one's input. Check them here.
+- **Give each feature a bar.** Risky features get must-pass gates; low-risk ones get a target rate.
 
-- **Faster runs.** A change to the scheduling prompt only needs the scheduling suite on every commit.
-- **Clear ownership.** Each feature's evals can belong to the person or team who owns that feature.
-- **Better release decisions.** Ship the feature that's ready and hold back the one that isn't.
-- **Clear priorities.** The lowest-scoring feature with the most usage is where to work next.
+**Level 3: Product**
 
-**Features vs. capabilities**
+Test the whole product the way a user experiences it.
 
-For agents, it helps to slice evals two ways:
+- **Cross-feature journeys**: "find a time with Alex and email them the invite" uses scheduling *and* drafting.
+- **Goal completion**: does the user's goal get done (section 8), not just each step?
+- **Overall behavior**: consistent personality, memory of preferences across features, safety across the whole system.
+- **Real usage**: A/B tests, user feedback, and scoring production traces (section 7).
 
-- **A feature** is something the product offers: a button, a tab, a connector. "The Goals tab", "the email connector".
-- **A capability** is something the agent can reliably *do*: read a long thread correctly, fill in a form, recover when a page fails, ask before buying.
+**How the levels work together**
 
-One capability is used across many features: "fill in a web form" matters for shopping, booking,
-and sign-ups alike. And for an agent the model is most of the product: the screen can be finished
-while the agent still can't do the task. That's why teams like Meta's Muse built their launch
-scorecard around **capabilities** ("can it do X reliably?") rather than features ("did we ship
-X?"). Capabilities also map directly to training: you can train the model on a weak capability,
-but not on a feature.
+| Level | Like traditional... | Speed | When to run |
+|---|---|---|---|
+| **Agent** | Unit tests | Fast | On every change to that agent's prompt, tools, or model |
+| **Feature** | Integration tests | Medium | When any agent in the feature changes |
+| **Product** | System and acceptance tests | Slow | Before every release, and continuously in production |
 
-In practice you want both: **capability evals** to find out what the agent can do, and
-**feature or use-case evals** to check it works end to end inside the product.
-
-**Two things not to skip**
-
-- **Run the full suite before a release.** Features share a model, a system prompt, and tools, so a change aimed at one feature can quietly break another.
-- **Keep cross-feature cases.** Real tasks often span features: "find a time with Alex and email them the invite" uses scheduling *and* drafting. Keep a small set of end-to-end cases on top of the per-feature suites.
+When a product-level eval fails, trace it down: which feature failed, then which agent and
+capability. When an agent-level eval fails, use the map to find every feature it affects. Report
+pass rates at all three levels, so you can see both *where* the product is weak and *why*.
 
 ## 10. How can we design an LLM as judge?
 
@@ -659,7 +680,7 @@ example because it uses almost every idea in this note.
 - They trained against the rows that were weak and reviewed whatever was still failing.
 - A model checkpoint that passed about 80 rows and failed about 20 was judged **"not good enough."** The first version that was green across the board also felt better in hands-on use than anything before it.
 
-This is evals by feature with ship bars (section 9), applied at full scale: no single overall
+This is the agent-capability level of section 9, with ship bars, applied at full scale: no single overall
 score, and no launch until every row clears its minimum.
 
 Muse's product lead has described the 100+ evals as grouped into **four tiers**:
