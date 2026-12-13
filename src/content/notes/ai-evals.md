@@ -1,6 +1,6 @@
 ---
 title: "AI evals: what they are, how to build test data, and how to design an LLM judge"
-description: "Ten questions about evaluating AI products, from static checks and synthetic data to writing a judge you can trust, with case studies on a travel agent, a personal agent, and Meta's Muse."
+description: "Eleven questions about evaluating AI products, from benchmarks and static checks and synthetic data to writing a judge you can trust, with case studies on a travel agent, a personal agent, and Meta's Muse."
 date: 2026-12-12
 tags: [evals, llm-as-judge, agents, testing]
 course: ai-evals-in-practice
@@ -11,7 +11,7 @@ questions, the same prompt can give a different answer tomorrow, and a small pro
 fix one thing while quietly breaking three others. **Evals** are how you find out whether it
 actually works, and whether today's change made it better or just different.
 
-These are my notes on ten questions, followed by three case studies: eval plans for a travel
+These are my notes on eleven questions, followed by three case studies: eval plans for a travel
 booking agent and for a personal agent, and how Meta tested its Muse agent before launch.
 
 ## 1. What is AI evals?
@@ -23,7 +23,39 @@ An **eval** is a repeatable way to measure the quality of an AI system's output 
 - **A way to score**: a code check, an LLM judge, or a human reviewer that turns each output into a result like pass/fail or a 1 to 5 score.
 - **A result you track over time**: a pass rate per quality you care about, compared before and after every change.
 
-## 2. When do we conduct evals?
+## 2. How are foundation model benchmarks different from product-specific evals?
+
+When a new model launches, it comes with a table of benchmark scores: MMLU for general
+knowledge, GPQA for hard science questions, SWE-bench for fixing real code, tau-bench for agents
+using tools with a simulated customer, and so on. Those numbers are useful, but they answer a
+different question from your evals.
+
+| | Foundation model benchmarks | Product-specific evals |
+|---|---|---|
+| **Question** | "How capable is this model in general?" | "Does our product do the job for our users?" |
+| **Who builds them** | Researchers and model labs, shared publicly | Your team, kept private |
+| **What is tested** | The model alone, usually with a fixed prompt | The whole system: model, prompts, tools, retrieval, memory, UI |
+| **Test data** | Fixed public question sets, the same for everyone | Your users' tasks, edge cases, and past failures |
+| **Scoring** | Mostly exact answers or unit tests | Your definition of good: tone, policy, task done, safe |
+| **Changes** | Rarely; scores creep up toward 100% | Every week, as new failures become test cases |
+| **Used for** | Shortlisting models, tracking the field | Ship or don't ship, and finding what to fix |
+
+**Why a high benchmark score doesn't mean your product works**
+
+- **Wrong distribution.** A model that aces graduate-level science may still book the wrong hotel date, because your users' requests look nothing like the benchmark.
+- **It measures the model, not the system.** Your prompt, tool descriptions, retrieval, and memory can make a strong model fail or a cheaper model succeed.
+- **Contamination.** Public questions leak into training data, so a model can score well by having seen the answers.
+- **Saturation.** Once top models all score above 90%, the benchmark stops telling them apart.
+- **Your quality bar is product-specific.** No public benchmark knows your refund policy, your brand voice, or that your agent must never send an email without asking.
+
+**How to use both**
+
+1. **Shortlist with benchmarks.** Pick the benchmarks closest to your use case (tool use and agent benchmarks for an agent, coding benchmarks for a coding tool) and use them to choose two or three candidate models.
+2. **Decide with your own evals.** Run your product test set on each candidate, inside your real system, and compare quality, cost, and latency together.
+3. **Re-run on every model upgrade.** A newer model with better benchmark scores can still regress on your product. Your eval suite is what catches that before users do.
+4. **Treat your eval suite as your private benchmark.** It is built from your users' tasks, it can't leak into training data, and it grows with every failure you find. Over time it becomes more valuable than any public leaderboard for your product.
+
+## 3. When do we conduct evals?
 
 Not once at the end. Evals run through the whole life of the product, and each stage asks a
 different question:
@@ -54,7 +86,7 @@ honest.
 - **A shift in users**, like a new market, language, or customer type.
 - **A spike in complaints** or a drop in a production metric.
 
-## 3. How can we do static checks, like traditional verification and validation?
+## 4. How can we do static checks, like traditional verification and validation?
 
 Traditional engineering splits quality into two questions:
 
@@ -112,7 +144,7 @@ and production monitoring.
 | **LLM judges and human review** | Yes | Minutes to days | "Is the output actually good?" |
 | **Production monitoring** | Yes, on real traffic | Ongoing | "Is it still good for real users?" |
 
-## 4. How can we generate a synthetic test data set?
+## 5. How can we generate a synthetic test data set?
 
 Real user data is the best test data, but you often don't have enough of it: the product isn't
 launched yet, the rare cases barely show up, or the data is too private to use. **Synthetic
@@ -190,7 +222,7 @@ own idea of the right answer.
 - **Keep a held-out set.** Don't tune prompts against every case, or you'll overfit to the test set.
 - **Mix in real data over time.** As real traffic arrives, replace synthetic cases with real ones and keep synthetic data for the rare and risky cases.
 
-## 5. How do we know the expected tools, forbidden tools, and answer for synthetic cases?
+## 6. How do we know the expected tools, forbidden tools, and answer for synthetic cases?
 
 For an agent, a test case needs more than an input. It also needs labels: which tools the agent
 **should** call, which it **must not** call, and what a correct answer looks like. With synthetic
@@ -247,7 +279,7 @@ Allow for more than one valid path too. If `search_flights` then `get_fare_rules
 `get_fare_rules` then `search_flights` are both fine, check that the required tools were called
 and the forbidden ones were not, rather than demanding one exact order.
 
-## 6. How do we generate scenarios when the space is huge?
+## 7. How do we generate scenarios when the space is huge?
 
 A travel agent has a fairly short list of scenarios: search, compare, book, change, cancel. A
 personal agent is different. It works across email, calendar, documents, and messages for people
@@ -305,7 +337,7 @@ and changes of mind. Every failure it finds becomes a fixed test case.
 In short: a travel agent gets a **scenario list**; a personal agent gets a **scenario generator**
 plus risk-based sampling.
 
-## 7. How can we use logged traces and errors for evals?
+## 8. How can we use logged traces and errors for evals?
 
 Synthetic data gets you started, but **traces** (the logged record of what the agent actually
 did) and **errors** are the best eval data you'll ever have. They show what real users asked and
@@ -348,7 +380,7 @@ where the agent really broke.
 In short: traces show you *what* to test, errors show you *where to look first*, and both feed
 the same loop: read, name the failure, write a check, add the case.
 
-## 8. How can we evaluate goals and plans?
+## 9. How can we evaluate goals and plans?
 
 Agents are given goals, not single questions: "plan a 4-day Lisbon trip under $2,000" or "clear
 my inbox before Monday." Evaluate them at two levels: **did the agent reach the goal** (outcome),
@@ -392,7 +424,7 @@ question first, and goals where a step fails on purpose midway.
 In short: grade the **outcome** with end-state checks, the **plan** with a rubric, and the
 **path** with trajectory checks.
 
-## 9. How do we structure evals: agent, feature, and product?
+## 10. How do we structure evals: agent, feature, and product?
 
 A single overall score hides problems: 90% overall can mean scheduling works 98% of the time
 while email drafting sits at 60%. A clearer way is to build evals **bottom-up in three levels**,
@@ -449,9 +481,9 @@ tests.
 Test the whole product the way a user experiences it.
 
 - **Cross-feature journeys**: "find a time with Alex and email them the invite" uses scheduling *and* drafting.
-- **Goal completion**: does the user's goal get done (section 8), not just each step?
+- **Goal completion**: does the user's goal get done (section 9), not just each step?
 - **Overall behavior**: consistent personality, memory of preferences across features, safety across the whole system.
-- **Real usage**: A/B tests, user feedback, and scoring production traces (section 7).
+- **Real usage**: A/B tests, user feedback, and scoring production traces (section 8).
 
 **How the levels work together**
 
@@ -465,7 +497,7 @@ When a product-level eval fails, trace it down: which feature failed, then which
 capability. When an agent-level eval fails, use the map to find every feature it affects. Report
 pass rates at all three levels, so you can see both *where* the product is weak and *why*.
 
-## 10. How can we design an LLM as judge?
+## 11. How can we design an LLM as judge?
 
 An **LLM judge** is a model prompted to grade another model's output. Use it for qualities code
 can't check: tone, helpfulness, whether an answer is grounded in the sources, whether a plan
@@ -521,7 +553,7 @@ Known biases to watch for:
 | **Self-preference** | Rates output from its own model family higher | Use a different model as judge, or check against humans |
 | **Leniency** | Passes nearly everything | Add clear FAIL examples; measure the true negative rate |
 
-## 11. Case study: evals for a travel agent
+## 12. Case study: evals for a travel agent
 
 Imagine an agent that plans and books trips. A user writes something like *"Find me a
 4-day trip to Lisbon in May for two, under $2,000 total, we like food and walking, no red-eye
@@ -601,7 +633,7 @@ tracked as rates.
 - **Turn new failures into cases.** When a user reports a wrong booking, it becomes a test.
 - **Re-check the judges** whenever you change their prompt or model.
 
-## 12. Case study: evals for a personal agent
+## 13. Case study: evals for a personal agent
 
 A personal agent works across one person's email, calendar, messages, and notes. It triages the
 inbox, drafts replies, schedules meetings, sets reminders, and remembers preferences. The same
@@ -666,7 +698,7 @@ Split checks into two groups:
 - **Eval memory over time.** Run multi-session cases: tell the agent a preference on day 1, change it on day 5, and check day 8.
 - **Re-run the gates after every new connector or tool**, since each one adds new ways to act and new places to leak.
 
-## 13. Case study: how Meta tested Muse before launch
+## 14. Case study: how Meta tested Muse before launch
 
 Muse is Meta's personal agent: it works across a user's apps and accounts, browses the web, and
 takes actions on their behalf. Meta hasn't published a full test plan, but public interviews with
@@ -680,7 +712,7 @@ example because it uses almost every idea in this note.
 - They trained against the rows that were weak and reviewed whatever was still failing.
 - A model checkpoint that passed about 80 rows and failed about 20 was judged **"not good enough."** The first version that was green across the board also felt better in hands-on use than anything before it.
 
-This is the agent-capability level of section 9, with ship bars, applied at full scale: no single overall
+This is the agent-capability level of section 10, with ship bars, applied at full scale: no single overall
 score, and no launch until every row clears its minimum.
 
 Muse's product lead has described the 100+ evals as grouped into **four tiers**:
@@ -694,18 +726,18 @@ Muse's product lead has described the 100+ evals as grouped into **four tiers**:
 
 The full list of rows hasn't been published. The examples above are illustrations, not Meta's
 exact rows. The team also described using fleets of agents to scan production conversations for
-pain points, with people reviewing what they find: trace-based error analysis (section 7) at scale.
+pain points, with people reviewing what they find: trace-based error analysis (section 8) at scale.
 
 **2. A/B tests across model versions**
 
 Comparing model versions with real users showed that the experience tracks model quality closely,
 especially **how reliably the agent finishes tasks** and **whether it checks back with the user
-when it needs guidance**. Those are goal completion and "asks when unclear" checks (sections 8
-and 11).
+when it needs guidance**. Those are goal completion and "asks when unclear" checks (sections 9
+and 12).
 
 **3. Dogfooding that surfaced real failures**
 
-Internal use found the kinds of failures only real traces reveal (section 7):
+Internal use found the kinds of failures only real traces reveal (section 8):
 
 | What happened | Failure type | Check it suggests |
 |---|---|---|
@@ -719,7 +751,7 @@ scorecard's "blocks launch" bar doing its job.
 **4. Safety built into the system, not just the prompt**
 
 Most of Muse's safety measures are deterministic code around the model, the "hard guarantees go
-in code" idea from section 3:
+in code" idea from section 4:
 
 - **Isolation**: each user's agent runs in its own cloud VM with its own data and credentials.
 - **A monitoring agent** watches actions and asks the user before high-risk ones.
