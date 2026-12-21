@@ -18,9 +18,7 @@ weeks:
       - title: "Build the website"
         description: "Start in an empty folder. You'll need an OpenAI API key so the chat can answer."
         prompt: |
-          Build a website called Mini Muse, a small personal AI agent, in this folder.
-          Use this project as a reference for the design and structure, but write my own
-          simpler version: https://github.com/lngsa1234/mini-muse-mvp
+          Build a website called Mini Muse, a small personal AI agent. It's a classroom replica of Meta's Muse idea. 
 
           Make these pages, with a sidebar to move between them:
           - Chat: talk to the agent and see its replies as they arrive.
@@ -29,42 +27,30 @@ weeks:
           - Library: my documents, which the agent can search and quote.
           - Memories: facts the agent remembers about me. I can edit or delete each one.
 
-          How to build it:
-          - Use plain HTML, CSS, and JavaScript for the pages and Node.js for the server.
-          - Structure it so it runs on my computer and on Vercel.
-          - Call the OpenAI API from the server only. Read OPENAI_API_KEY from a .env file,
-            add .env to .gitignore, and create a .env.example without real keys.
-          - Give the agent tools to read and update my ideas, goals, library, and memories.
-          - Keep data in one storage module for now. We'll move it to a database later.
-          - If a feature isn't connected yet, say so on the page. Don't fake results.
-
-          I will paste my key into .env myself. Never print it.
-          When it runs, open it on localhost, test every page, and fix what's broken.
-          Then explain what each folder does, and trace one chat message through the code.
-
+          I should be able to preview the app right now. 
+          
       - title: "Connect GitHub and Vercel"
         description: "Save your code on GitHub and put the site online. You'll need a free account on each."
         prompt: |
           Put my Mini Muse project on GitHub and publish it with Vercel.
 
           1. Check that .env and other secrets are not in any commit.
-          2. Before publishing, protect the site with a passphrase, checked on the server
-             for every page and API request. Read it from APP_ACCESS_KEY. If it is missing
-             on Vercel, keep the site locked. My resume and email will be behind it.
-          3. Create a private GitHub repository called mini-muse and push the code.
-          4. Walk me through importing the repository in Vercel, one click at a time.
-          5. Tell me which environment variables to add in Vercel. I will enter the
+          2. Create a private GitHub repository called mini-muse and push the code.
+          3. Walk me through importing the repository in Vercel, one click at a time.
+          4. Tell me which environment variables to add in Vercel. I will enter the
              values myself.
-          6. After it deploys, help me check that the live site asks for the passphrase
+          5. After it deploys, help me check that the live site asks for the passphrase
              and that chat works.
 
           If you need me to sign in or click something, stop and tell me exactly what to do.
-          At the end, explain how a push to the main branch updates the live site.
+          At the end, please push updates to the main branch.
 
       - title: "Connect a Neon database"
         description: "Give your agent a place to keep chats, goals, and memories, so they're still there tomorrow."
         prompt: |
           Connect Mini Muse to a Neon Postgres database so my data is saved.
+   
+         Optional:
 
           1. Walk me through creating a free Neon project and finding the connection string.
              I will add it to .env and to Vercel as DATABASE_URL. Never print it.
@@ -82,6 +68,8 @@ weeks:
         description: "Let your agent read your email and work with your calendar. This step takes the most setup."
         prompt: |
           Connect Mini Muse to my Gmail and Google Calendar with Google sign-in (OAuth).
+   
+          Optional: 
           Use this guide as a reference:
           https://github.com/lngsa1234/mini-muse-mvp/blob/main/docs/setup/google-gmail-calendar.md
 
@@ -103,8 +91,9 @@ weeks:
       - title: "Add resume upload"
         description: "Teach the Library to accept a file, so your agent can read your resume."
         prompt: |
-          Let me upload my resume to the Library in Mini Muse.
+          Allow me upload my resume to the Library in Mini Muse.
 
+          Optional:
           1. Add an upload button that accepts PDF, DOCX, and TXT files up to 3 MB.
           2. Extract the text on the server and save it in the database as a document.
           3. Show me the extracted text so I can check it, and let me rename or delete it.
