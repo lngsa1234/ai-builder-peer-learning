@@ -25,13 +25,17 @@ const courses = defineCollection({
     started: z.coerce.date().optional(),
     status: z.enum(['planned', 'in-progress', 'done']).default('in-progress'),
     order: z.number().default(99), // position in menus and the Courses page
+    // The project learners build on, shown as a card above the weeks
+    repo: z.object({ title: z.string(), description: z.string().optional(), url: z.string().url() }).optional(),
     weeks: z
       .array(
         z.object({
           title: z.string(), // e.g. "Week 1: Learn the concepts"
           kind: z.enum(['week', 'final']).default('week'), // 'final' = final assignment card
-          tasks: z.array(z.string()).default([]), // assignment steps (for finals)
+          tasks: z.array(z.string()).default([]), // assignment steps
           goal: z.string().optional(),
+          // Copyable prompt to paste into a coding agent
+          prompt: z.object({ title: z.string(), intro: z.string().optional(), text: z.string() }).optional(),
           video: z.object({ title: z.string(), url: z.string().url(), source: z.string().optional() }).optional(),
           // Extra videos for the week (YouTube links are embedded)
           videos: z.array(z.object({ title: z.string(), url: z.string().url(), source: z.string().optional() })).default([]),

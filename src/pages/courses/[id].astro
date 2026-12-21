@@ -45,6 +45,16 @@ const shortTitle = (t: string) => t.replace(/^Week\s*\d+\s*[:\-–]\s*/i, '');
 
   <div class="prose"><Content /></div>
 
+  {course.data.repo && (
+    <div class="course-cta course-repo">
+      <div>
+        <strong>{course.data.repo.title}</strong>
+        {course.data.repo.description && <p>{course.data.repo.description}</p>}
+      </div>
+      <a class="button" href={course.data.repo.url} target="_blank" rel="noopener">Open the project ↗</a>
+    </div>
+  )}
+
   <div class="weeks">
     {weeks.map((week, i) => {
       const yt = week.video && youtubeId(week.video.url);
@@ -109,10 +119,14 @@ const shortTitle = (t: string) => t.replace(/^Week\s*\d+\s*[:\-–]\s*/i, '');
             </>
           )}
 
-          {week.tasks.length > 0 && (
+          {week.prompt && (
             <>
-              <h3 class="section-label">Your assignment</h3>
-              <ol class="tasks">{week.tasks.map((t) => <li>{t}</li>)}</ol>
+              <h3 class="section-label">{week.prompt.title}</h3>
+              {week.prompt.intro && <p class="prompt-intro">{week.prompt.intro}</p>}
+              <div class="prompt">
+                <button type="button" class="prompt-copy" aria-live="polite">Copy</button>
+                <pre tabindex="0">{week.prompt.text.trim()}</pre>
+              </div>
             </>
           )}
 
@@ -129,6 +143,13 @@ const shortTitle = (t: string) => t.replace(/^Week\s*\d+\s*[:\-–]\s*/i, '');
                   </li>
                 ))}
               </ul>
+            </>
+          )}
+
+          {week.tasks.length > 0 && (
+            <>
+              <h3 class="section-label">Your assignment</h3>
+              <ol class="tasks">{week.tasks.map((t) => <li>{t}</li>)}</ol>
             </>
           )}
 
@@ -160,6 +181,23 @@ const shortTitle = (t: string) => t.replace(/^Week\s*\d+\s*[:\-–]\s*/i, '');
 </Base>
 
 <script>
+  // Copy a week's prompt to the clipboard.
+  document.querySelectorAll<HTMLButtonElement>('.prompt-copy').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const pre = btn.parentElement?.querySelector('pre');
+      if (!pre) return;
+      try {
+        await navigator.clipboard.writeText(pre.textContent ?? '');
+        btn.textContent = 'Copied';
+      } catch {
+        // Clipboard blocked: select the text so it can be copied by hand.
+        getSelection()?.selectAllChildren(pre);
+        btn.textContent = 'Press Ctrl/⌘+C';
+      }
+      setTimeout(() => (btn.textContent = 'Copy'), 2000);
+    });
+  });
+
   // Click-to-play: swap the thumbnail for the YouTube player in place.
   document.querySelectorAll<HTMLAnchorElement>('a.video[data-yt]').forEach((el) => {
     el.addEventListener('click', (e) => {

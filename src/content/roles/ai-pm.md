@@ -25,7 +25,7 @@ skills:
       - "Balance quality, cost, and speed in AI features"
       - "Design for user trust, safety, and responsible AI"
       - "Work closely with engineers and data scientists"
-courses: ["agent-foundations", "personal-agent", "ai-evals-in-practice"]
+courses: ["agent-foundations", "mini-muse", "ai-evals-in-practice"]
 sources:
   - label: "What is an AI product manager? (Arize)"
     url: "https://arize.com/ai-product-manager-role/"
