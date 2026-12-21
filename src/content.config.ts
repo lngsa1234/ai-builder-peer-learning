@@ -34,8 +34,18 @@ const courses = defineCollection({
           kind: z.enum(['week', 'final']).default('week'), // 'final' = final assignment card
           tasks: z.array(z.string()).default([]), // assignment steps
           goal: z.string().optional(),
-          // Copyable prompt to paste into a coding agent
-          prompt: z.object({ title: z.string(), intro: z.string().optional(), text: z.string() }).optional(),
+          // Hands-on steps, in order. A step can carry a copyable prompt for a coding agent.
+          stepsIntro: z.string().optional(),
+          steps: z
+            .array(
+              z.object({
+                title: z.string(),
+                description: z.string().optional(),
+                prompt: z.string().optional(),
+                examples: z.array(z.string()).default([]), // things to try or ask
+              }),
+            )
+            .default([]),
           video: z.object({ title: z.string(), url: z.string().url(), source: z.string().optional() }).optional(),
           // Extra videos for the week (YouTube links are embedded)
           videos: z.array(z.object({ title: z.string(), url: z.string().url(), source: z.string().optional() })).default([]),
