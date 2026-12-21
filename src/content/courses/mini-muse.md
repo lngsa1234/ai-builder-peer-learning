@@ -50,7 +50,7 @@ weeks:
         prompt: |
           Connect Mini Muse to a Neon Postgres database so my data is saved.
    
-         Optional:
+          Optional:
 
           1. Walk me through creating a free Neon project and finding the connection string.
              I will add it to .env and to Vercel as DATABASE_URL. Never print it.
