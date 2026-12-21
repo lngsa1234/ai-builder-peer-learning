@@ -1,91 +1,78 @@
 ---
-title: "When do you need a rule-based router?"
-description: "Most messages should go straight to the model. Here is when a few rules in front of it help, and how they go wrong."
+title: "When you need a rule-based router: the trouble with \"yes\""
+description: "Sometimes a helper needs a few simple rules about where to go. Too many rules bring trouble of their own."
 date: 2026-12-21
 order: 3
-tags: [agents, mini-muse, routing]
+tags: [agents, mini-muse]
 steps:
-  - title: "Add a small router"
-    description: "Only after you've seen the same message go the wrong way more than once."
+  - title: "Add one simple rule"
+    description: "Wait until you've seen the same mistake more than once."
     prompt: |
-      Add a small rule-based router in front of my agent loop.
+      My helper keeps getting this wrong.
 
-      The problem: [paste the message, what the agent did, and what it should have done].
+      I said: [what you typed]
+      It did: [what happened]
+      I wanted: [what should have happened]
 
-      1. Put the rules in their own file as plain functions that take the message and the
-         agent's last reply, and return yes or no. No model calls, no database.
-      2. A bare "yes" or "go ahead" only counts as an answer to the agent's last message.
-         Never search older messages for its meaning.
-      3. If no rule clearly matches, do nothing and let the model decide.
-      4. A rule may gather facts or narrow the tools. It must never send, submit, or delete.
-      5. Write tests for each rule: three messages that should match and three that look
-         similar but shouldn't. Include the message above.
+      Add one simple rule to fix it. When I just say "yes", it should mean yes to the last
+      thing my helper asked, and nothing older. If the rule isn't sure, let the helper
+      decide for itself. A rule must never send, submit, or delete anything.
+
+      Then try a few similar messages, and show me the rule doesn't catch the wrong ones.
 ---
 
-A **router** decides where a message goes before the model starts working. A **rule-based** router
-does it with plain code: patterns and saved state, no model call.
+One day in November, Mini Muse asked me if I'd like to start by finding places to look for jobs.
 
-You usually don't need one. The agent loop is already a router, because the model reads the message
-and picks a tool. Clear tool descriptions handle most requests.
+"Yes please," I said.
 
-## Three ways to route
+It tried to open my web browser, failed, and gave me an error.
 
-| | Good for | Watch out for |
-|---|---|---|
-| **The model picks a tool** | Open-ended requests in any wording | Sometimes picks a similar but wrong tool |
-| **Rules in code** | A few cases with one right path | Misses new wordings, and matches ones it shouldn't |
-| **A small model classifies first** | Many categories with varied wording | An extra call, and it can be wrong too |
+What happened? I had given Mini Muse a rule. When I say yes, find the job link we talked about and
+open it. It seemed sensible at the time. But the rule didn't listen to the question I was answering.
+It heard "yes," dug through our old conversation, found some old link, and ran.
 
-## Signs that you need rules
+## Why I had rules at all
 
-**1. There is only one right path, and the model keeps missing it.** "Apply to this job" means a
-website, but Gmail also looked like a way to apply. The
-[first rule](https://github.com/lngsa1234/mini-muse-mvp/commit/bf7dcc0) read the open Chrome page and
-took the email tools away for that turn.
+Think of the front desk of a busy office. Most visitors can explain what they need, and someone
+helps them. But a few things always go the same way. Packages go to the back door. You don't hold a
+meeting about it each time.
 
-**2. A short reply depends on what came before.** "Yes", "2", "try again", and "done" mean nothing
-alone. Code knows which application the conversation is on, so it can carry on with that one.
+That's all a "rule-based router" is: a front desk with a short list of things that always go the
+same way.
 
-**3. A step must always happen first.** The model kept planning goals before reading the resume.
-Now, when you ask for a goal, [code gathers the facts first](https://github.com/lngsa1234/mini-muse-mvp/commit/06bfb1a)
-and hands them to the model.
+Mini Muse needed one because of a mix-up. When I said "apply to this job," I meant on the company's
+website. But it could also send email, and that looked like a way to apply too. So I wrote it down
+at the front desk: applying happens on the website.
 
-**4. The answer is a lookup.** "Did my application go through?" is a Gmail search. The model once
-answered it from an old message without searching, so
-[code does the search now](https://github.com/lngsa1234/mini-muse-mvp/commit/c62d143).
+That worked. So I added more rules. That's where the trouble began.
 
-If none of these fit, improve the tool description first. It's cheaper, and it can't match the wrong
-message.
+## The rules that listened badly
 
-## How rules go wrong
+"Go ahead and email the recruiter." One rule was waiting for the words "go ahead," because it
+thought I'd be talking about the job search. So it could start searching for jobs, when all I wanted
+was to send an email.
 
-This is the part I underestimated. These are all from the commit history:
+"Check whether my application went through." Another rule saw the word "application" and got ready to
+fill one in.
 
-| The message | What the rule did | Fix |
-|---|---|---|
-| "Go ahead and email the recruiter" | Saw "go ahead" and ran a job search | [Check for an email request first](https://github.com/lngsa1234/mini-muse-mvp/commit/0809852) |
-| "Yes please" | Found an old job link in the chat and opened Chrome | [Only look at the agent's last message](https://github.com/lngsa1234/mini-muse-mvp/commit/ae68d22) |
-| "Check whether my application went through" | Saw "application" and tried to fill in a form | [Tell a question from a request](https://github.com/lngsa1234/mini-muse-mvp/commit/3548d31) |
-| Picking a job from a list | Jumped to the form before tailoring the resume | [Picking a job isn't handing over the form](https://github.com/lngsa1234/mini-muse-mvp/commit/45a4a9f) |
-| "Please apply the first 1" | Matched nothing, so nothing was filled in | [Stop depending on the wording](https://github.com/lngsa1234/mini-muse-mvp/commit/eaf780b) |
+The rules were quick, but they only heard words. They didn't understand what I meant.
 
-The last row changed how I think about routing. I could have added one more pattern. Instead, the
-form filling became a tool, `fill_application`, that the model can call for any wording. If the
-model starts reading a form some other way, code fills in what it knows first.
+So I made them more careful. A "yes" now belongs to the last question, and nothing older. If I'm
+asking about something, that isn't the same as telling it to go and do it. And when a rule isn't
+sure, it steps aside.
 
-So a rule is a **shortcut**, not the only door. The work behind it should be reachable without it.
+## The message no rule expected
 
-## Rules for writing rules
+Then, on December 21, I typed: "Please apply the first 1."
 
-- **Look at the newest message and the agent's last reply.** Not the whole history.
-- **Use state before patterns.** "Which application are we on?" beats guessing from words.
-- **When unsure, let the model handle it.**
-- **Never let a rule do something you can't undo.** It can open a page. Submitting still needs a yes.
-- **Turn each wrong turn into a test** before you fix it.
+Any person would understand that. No rule did. So the careful form-filling I had built never
+started, and Mini Muse read the form back to me with blanks like "[Your First Name]" in it.
 
-## The other router
+I could have added another rule for that sentence. But tomorrow I'd say it some other way.
 
-Mini Muse also routes between **models**. A fast one is the default, and a stronger one handles
-harder work, like writing a tailored resume. The choice is
-[a few lines on the server](https://github.com/lngsa1234/mini-muse-mvp/blob/main/server/routing.js),
-so the page can ask for "quick" or "thorough" but can't name a model.
+So I [did something different](https://github.com/lngsa1234/mini-muse-mvp/commit/eaf780b). I taught
+Mini Muse itself how to fill in an application, so it could do it however I asked. The rules became a
+shortcut, not the only door.
+
+So when do you need rules? When something must always go the same way, and you've watched it go wrong
+more than once. Start with none. Add one when you have a story like these to tell.

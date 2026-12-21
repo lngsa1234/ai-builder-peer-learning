@@ -1,43 +1,43 @@
 ---
-title: "Starter prompts"
-description: "The prompts that take you from an empty folder to a live agent, and what makes a starter prompt work."
+title: "Starter prompts: the first words"
+description: "How a few plain sentences turned an empty folder into a helper I could talk to."
 date: 2026-12-21
 order: 1
-tags: [agents, mini-muse, prompting]
+tags: [agents, mini-muse]
 stepsFrom: mini-muse
 ---
 
-You don't write Mini Muse by hand. You describe it to a coding agent, such as Claude Code or Cursor,
-one step at a time. This page has the prompts from
-[Week 1 of the course](../../../courses/mini-muse/) and what I've learned about writing them.
+Every project starts with an empty folder, and an empty folder is a little scary.
 
-## Build in this order
+The good news is that you don't have to fill it alone. Today you can describe what you want to an AI
+coding tool, and it writes the code for you. What you type is called a prompt. It's really just a
+request, like the one you'd make to a builder.
 
-1. **Pages first.** Get a website you can click through, even if little works yet.
-2. **Put it online.** GitHub and Vercel early, so every later step is tested on the real site.
-3. **Save the data.** A database, so chats and goals are still there tomorrow.
-4. **Connect your accounts.** Gmail and Calendar, once there's a safe place to run them.
-5. **Add your documents.** A resume gives the agent something true to work from.
+And as with a builder, how you ask matters.
 
-Mini Muse itself took a similar path. It
-[started as a single page](https://github.com/lngsa1234/mini-muse-mvp/commit/45ed23d) that kept
-everything in the browser, then moved
-[documents](https://github.com/lngsa1234/mini-muse-mvp/commit/57a926b),
-[ideas and goals](https://github.com/lngsa1234/mini-muse-mvp/commit/5c966cc), and finally
-[chat and memory](https://github.com/lngsa1234/mini-muse-mvp/commit/a1f1afd) into a database.
-Adding the database early saves you that move.
+Imagine saying, "Build me a nice house." You'll get a house, but probably not yours. Now imagine
+saying, "I'd like a kitchen, two bedrooms, and a door to the garden. Show me the kitchen first."
+That's a much better start.
 
-## What makes a starter prompt work
+So the first request for Mini Muse doesn't talk about big ideas. It names five rooms: a place to
+chat, a place for ideas, one for goals, one for my documents, and one for the things it remembers
+about me. Then it asks for one more thing: let me see it right now.
 
-- **One outcome per prompt.** "Connect a database" is one prompt. "Connect a database and Gmail" is two.
-- **Say what you should see at the end.** "I should be able to preview the app right now" gives the coding agent a finish line.
-- **Name the parts in plain words.** Listing the five pages, with a line on each, does more than a paragraph about the vision.
-- **Say what must never happen.** Never print the key. Never commit `.env`. Never invent experience that isn't in the resume.
-- **Ask for a test.** "Add a goal, restart the server, and check it's still there" catches what "make sure it works" doesn't.
-- **Keep it short, then add detail if you need it.** Try the first line of a prompt on its own. Use the optional steps when the result misses something.
+## One room at a time
 
-## When a step goes wrong
+Mini Muse began as a single page that kept everything in my browser. Open it on another computer, and
+it had never met me. Giving it a proper memory came later, piece by piece, and that meant redoing
+work I had already done.
 
-Don't paste the whole prompt again. Tell the coding agent three things: what you did, what you
-expected, and what happened instead. Paste the exact error if there is one. Then ask it to find the
-cause before it changes any code.
+If I started again, I'd go in this order. First, build something you can click on. Then put it
+online. Then give it a memory. Then let it see your email and calendar. Last, hand it your resume.
+
+Each step is small enough to check before you take the next one.
+
+## What I learned about asking
+
+Ask for one thing at a time. Say what you want to see when it's finished. Say what should never
+happen, like showing your passwords or making up a job you never had.
+
+And when something breaks, don't start over. Tell it what you did, what you hoped for, and what you
+got instead. That's how you'd tell a person, and it works here too.

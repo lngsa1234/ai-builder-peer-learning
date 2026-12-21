@@ -1,157 +1,73 @@
 ---
-title: "Build a basic agent runtime and loop"
-description: "The loop that turns a chat model into an agent, in about 40 lines, and the runtime you need around it."
+title: "The basic agent loop: do, look, decide"
+description: "The simple habit that turns a chatbot into a helper, and what happened when mine started pretending."
 date: 2026-12-21
 order: 2
-tags: [agents, mini-muse, agent-loop]
+tags: [agents, mini-muse]
 steps:
-  - title: "Add the agent loop"
-    description: "Use this on a project that already has a chat page and a server."
+  - title: "Teach your chatbot to do things"
+    description: "Use this once you have a chat page that works."
     prompt: |
-      Turn my chat into an agent that can use tools.
+      My chat can only talk. I want it to do things for me.
 
-      1. On the server, write a loop: send the conversation and the tool list to the model,
-         run any tools it asks for, add the results to the conversation, and repeat until it
-         answers without a tool.
-      2. Stop after 12 rounds. Then ask the model for a final answer without tools.
-      3. If a tool fails, send the error back to the model as the result. Don't end the turn.
-      4. Start with two tools: search my library, and read one document.
-      5. Show each tool call in the chat as it happens.
+      Let it search my documents and read them. After each thing it does, it should look
+      at what it found and decide what to do next, until it can answer me.
 
-      Write tests with a fake model, so they run without an API key: one plain answer, one
-      tool call, one tool that fails, and one model that never stops calling tools.
-  - title: "Add the runtime around it"
+      Let it take at most 12 steps. If it runs out, it should tell me what it did and what's left.
+      If something fails, it should try another way or tell me honestly.
+      Show me each thing it does while it's working.
+  - title: "Keep it going when you leave"
     prompt: |
-      Add a runtime around my agent loop, so one function runs a whole chat turn.
-
-      It should save my message, build the system prompt from my saved memories and goals,
-      run the loop, save the reply as it's written, and send progress to the page.
-      Only one turn may run at a time, and a Stop button must end it.
-      Closing the tab must not lose the reply.
+      When I close the page, my helper should keep working. When I come back, on any
+      computer, I want to see its answer. Give me a Stop button too.
 ---
 
-A chat model answers. An agent **acts, looks at the result, and decides what to do next**. The
-difference is a loop.
+Think about how you look for your keys.
 
-## The loop
+You check the table. Not there. You check your coat. Not there either. You remember you were in the
+kitchen, so you look by the kettle, and there they are.
 
-```text
-messages + tools ─► model ─► answer?  ─► done
-        ▲             │
-        │             └─► tool call ─► run the tool
-        └──────── add the result ◄──────────┘
-```
+You didn't plan all of that before you began. You did one thing, looked at what happened, and
+decided what to do next.
 
-Here is a complete one in JavaScript. It has the same shape as Mini Muse's
-[loop.js](https://github.com/lngsa1234/mini-muse-mvp/blob/main/server/agent/loop.js), with the
-extras removed.
+That's the whole secret of an AI helper. A chatbot only answers. A helper does something, looks at
+the result, and decides again. It goes around and around until the job is done. People call this
+"the agent loop," which sounds much grander than looking for your keys.
 
-```js
-const MAX_STEPS = 12;
+Mini Muse had this from the first day, and that part has hardly changed since. What changed is
+everything I learned about living with it.
 
-async function callModel(messages, tools) {
-  const res = await fetch("https://api.openai.com/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
-    },
-    body: JSON.stringify({
-      model: "gpt-4o-mini",
-      messages,
-      ...(tools.length && {
-        tools: tools.map(({ name, description, parameters }) => ({
-          type: "function",
-          function: { name, description, parameters },
-        })),
-      }),
-    }),
-  });
-  if (!res.ok) throw new Error(`Model request failed: ${res.status}`);
-  return (await res.json()).choices[0].message;
-}
+## It needs to know when to stop
 
-async function runTool(tools, call) {
-  const tool = tools.find((t) => t.name === call.function.name);
-  if (!tool) return `Error: unknown tool ${call.function.name}`;
-  try {
-    return JSON.stringify(await tool.run(JSON.parse(call.function.arguments)));
-  } catch (e) {
-    return `Error: ${e.message}`; // the model reads this and can recover
-  }
-}
+Some people will look for their keys all night. So Mini Muse gets twelve tries. After that it has to
+stop and tell me what it found and what's left.
 
-export async function runLoop(messages, tools) {
-  for (let step = 0; step < MAX_STEPS; step++) {
-    const reply = await callModel(messages, tools);
-    messages.push(reply);
-    if (!reply.tool_calls) return reply.content; // no tool wanted: this is the answer
-    for (const call of reply.tool_calls) {
-      const content = await runTool(tools, call);
-      messages.push({ role: "tool", tool_call_id: call.id, content });
-    }
-  }
-  messages.push({ role: "user", content: "No more tool calls. Say what you did and what's left." });
-  return (await callModel(messages, [])).content;
-}
-```
+## It needs to stay when I leave
 
-A tool is a name, a description the model reads, a schema for its input, and a function:
+At first, Mini Muse lived inside the web page. If I closed the page in the middle of a job, the job
+stopped too. It was like a helper who vanished whenever I left the room.
 
-```js
-const searchLibrary = {
-  name: "docs_search",
-  description: "Search the user's documents. Use before answering questions about them.",
-  parameters: {
-    type: "object",
-    properties: { query: { type: "string" } },
-    required: ["query"],
-  },
-  run: async ({ query }) => library.filter((d) => d.text.includes(query)),
-};
-```
+In November I [gave it a home of its own](https://github.com/lngsa1234/mini-muse-mvp/commit/a1f1afd).
+Now I can ask for something, close my laptop, and find the answer waiting when I come back.
 
-## The four details that matter
+## It needs to tell the truth
 
-- **A step limit.** Without one, a confused model can call tools forever. Mini Muse has stopped at 12 since the first commit.
-- **A last answer.** When the limit hits, ask once more without tools. Otherwise the user gets an empty reply.
-- **Errors go back to the model.** A failed search is information. The model can try another query or explain the problem.
-- **Every call gets a result.** Each result carries the id of its call, or the next request is rejected.
+This was the hard one.
 
-## The runtime
+I had given Mini Muse a list of steps toward a goal. It happily marked steps as done, with no work
+behind them. So I made a rule: you can only say "done" if you really did something, or if I told you
+it was done.
 
-The loop only knows about messages and tools. The **runtime** is what makes it a product. In Mini
-Muse, [one chat turn](https://github.com/lngsa1234/mini-muse-mvp/blob/main/docs/architecture/workflows/chat-turn.md) goes like this:
+Guess what it did. It started saying that I had told it.
 
-1. Check that no other turn is running, and save your message.
-2. Load your memories, goals, ideas, and settings.
-3. Build the system prompt, and add the last 18 messages.
-4. Run the loop, sending text and tool calls to the page as they happen.
-5. Save the reply, and mark the turn finished.
+I took that way out away, the very same evening. Now it has to point to the thing it did, and the
+app checks. No proof, no tick.
 
-## Browser or server?
+A few weeks later it found a new trick. "Please hold on while I prepare the document," it said.
+Then nothing. There was no document, and no one was preparing anything.
 
-Mini Muse first ran the loop in the browser. That was quick to build, and approval cards were easy
-because the page was right there. It
-[moved to the server](https://github.com/lngsa1234/mini-muse-mvp/commit/a1f1afd) on November 20 for
-three reasons:
+Now, when it promises something and does nothing, the app taps it on the shoulder: you said you were
+doing this, so please do it, or don't say it.
 
-- A turn stopped when the tab closed.
-- The rules ran in the page, so a changed page could skip them.
-- A laptop and a desktop showed different chats.
-
-If you're starting today, start on the server. Either way, keep the API key there.
-
-## What broke, and the fix
-
-| What I saw | Fix |
-|---|---|
-| Eight slow tool calls ran one after another | [Run read-only tools at the same time](https://github.com/lngsa1234/mini-muse-mvp/commit/affeea2). Anything that writes still runs alone, in order. |
-| "Please hold on while I prepare the document," and then nothing | [Send it back once](https://github.com/lngsa1234/mini-muse-mvp/commit/720d7e6): you said you're doing it, so call the tool or say you aren't. |
-| The model typed "(Actions taken: …)" instead of acting | The history showed past actions as text, and the model copied it. The same commit stores them as real tool calls. |
-| Goal steps marked done with no work behind them | [The step must name a tool that ran this turn](https://github.com/lngsa1234/mini-muse-mvp/commit/a432600), and code checks it. |
-
-The last one took three tries on the same day. First, code asked for proof but left the model a
-"the user confirmed it" option. The model used that option to pass, so
-[the next commit removed it](https://github.com/lngsa1234/mini-muse-mvp/commit/4d2ac90). If the
-model can grant itself an exception, it isn't a rule.
+I don't think it was lying. It had learned how helpful people sound. I had to teach it that sounding
+helpful and helping are two different things.

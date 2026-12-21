@@ -1,93 +1,69 @@
 ---
-title: "Workflows under the agent loop"
-description: "When the steps are always the same, put them in code behind one tool and let the model decide when to use it."
+title: "A workflow under the agent loop: give it the recipe"
+description: "I kept explaining how to search for jobs. Then I wrote the recipe down once and let my helper choose the dish."
 date: 2026-12-21
 order: 4
-tags: [agents, mini-muse, workflows]
+tags: [agents, mini-muse]
 steps:
-  - title: "Turn a procedure into one tool"
+  - title: "Turn a routine into a recipe"
     prompt: |
-      My agent follows this procedure with several tool calls, and it often skips or
-      repeats steps: [describe the steps].
+      My helper does this job in several steps, and it often skips some or does them badly:
+      [describe the steps in your own words]
 
-      Turn it into one tool.
+      Make this one job it can start with a single request. The steps should always happen
+      the same way, in the same order. My helper only decides when to start, and what to
+      look for.
 
-      1. Ask the model only for what needs judgment. List those inputs in the tool's schema,
-         and reject vague ones with a message that says what to give instead.
-      2. Do every other step in code, in a fixed order. Run independent steps at the same time.
-      3. If one item fails, keep going and report it in the result.
-      4. If a step needs a model, make it one small call with a fixed output shape, and check
-         the output in code.
-      5. Return a short result: what was done, what was found, and what to do next.
-
-      Pass the search and scoring functions in as arguments, so tests can use fake ones.
+      If one small part fails, carry on with the rest and tell me about it at the end.
+      Finish with a short summary: what you did, what you found, and what I should do next.
 ---
 
-An **agent** chooses its next step. A **workflow** follows steps you wrote. You don't have to pick
-one for the whole app: put the workflow **under** the loop, as a tool.
+On December 13, I watched Mini Muse look for a job for me. It was painful.
 
-```text
-Agent loop (the model decides)
-   │
-   ├─► docs_read          one action
-   ├─► calendar_list      one action
-   └─► find_jobs          a workflow
-          1. search each theme
-          2. drop postings that don't fit
-          3. score the rest
-          4. rank them
-          5. too few good ones? widen once and repeat
-```
+I had already explained how to do it. Try a few different kinds of roles. Read the best ones
+carefully. Put them in order. If you don't find much, look a bit wider.
 
-To the model, `find_jobs` looks like any other tool. It decides **whether** to search and **what
-for**. Code decides **how**.
+It nodded, in its way. Then it searched once, for "Product Manager," which is a bit like walking
+into a library and asking for "a book." It got eight jobs that didn't suit me. It read them slowly,
+one after another. Then it turned around and asked me what to do.
 
-## The turn that convinced me
+That took 44 seconds, and I had nothing to show for it.
 
-At first the procedure was in the prompt: search a few themes, score up to eight postings, rank
-them, and widen the search if the results are weak. On December 13 the model searched once for a
-bare "Product Manager", scored eight weak matches one after another, and asked what to do next. The
-turn took 44 seconds, and about half of that was scoring.
+## The recipe
 
-The fix was [one tool](https://github.com/lngsa1234/mini-muse-mvp/commit/affeea2):
+I thought about how I'd teach a friend to make soup. I wouldn't stand beside them every evening and
+describe it from memory. I'd write the recipe down.
 
-| | Steps in the prompt | Steps in code |
-|---|---|---|
-| Searching | One vague search | Each theme, at the same time |
-| Scoring | One posting after another | Up to eight at once |
-| Weak results | Asked me what to do | Widens the search once by itself |
-| Model's job | Remember the whole procedure | Choose one to three themes |
+So I [wrote one for finding jobs](https://github.com/lngsa1234/mini-muse-mvp/commit/affeea2). Search
+for each kind of role. Throw out the ones that clearly don't fit. Read the rest, all at the same
+time. Put the best ones on top. If there are fewer than three good ones, look wider, once.
 
-## What goes where
+People call this a workflow. It's a recipe: the same steps, in the same order, every time.
 
-Ask of each step: **would two good people do this differently?**
+## Who chooses the soup?
 
-- **Yes: leave it to the model.** Which themes suit this person? What does this posting really want?
-- **No: put it in code.** Remove duplicates, drop closed jobs, sort by score, save the result.
+The recipe didn't replace Mini Muse. It still listens to me, and it still decides what I need. Do I
+want jobs at all today? What kind? What do I care about?
 
-A workflow can still call a model inside a step. `find_jobs` asks one for a score on each posting,
-against a fixed rubric. `tailor_resume` asks one to write the resume, then
-[code checks it](https://github.com/lngsa1234/mini-muse-mvp/commit/9d1fee7): no placeholders, not
-too short, no dates that aren't in the original. If the check fails, it gets one more try with the
-reasons, and then an honest error.
+Those are the parts that need judgment, so I leave them to the helper. Chopping the onions needs no
+judgment, so that's in the recipe.
 
-## The three workflows in Mini Muse
+That's what "a workflow under the agent loop" means. The helper chooses the dish. The recipe cooks
+it.
 
-| Tool | The model decides | Code does |
-|---|---|---|
-| `find_jobs` | Themes, location | Search, filter, score, rank, widen, save the good fits |
-| `tailor_resume` | Which job | Read the posting, write, check, retry once, save |
-| `fill_application` | When to start | Read the form, attach the resume, fill in known answers, list what's missing |
+I asked myself one question about each step: would two sensible people do this differently? If yes,
+let the helper think. If no, write it down.
 
-## What makes a good one
+## Tasting before serving
 
-- **Refuse vague input.** `find_jobs` rejects a title with no field, and the error says what to add.
-- **Survive small failures.** One broken posting shouldn't end the search.
-- **Return the finished text when wording matters.** The model kept dropping links when it rewrote the shortlist, so [code writes the list](https://github.com/lngsa1234/mini-muse-mvp/commit/9c2bd80).
-- **Say what comes next.** The result ends with a line like "ask which ones to apply to".
-- **Record each step.** Once the steps are hidden inside one tool, you need [traces](https://github.com/lngsa1234/mini-muse-mvp/commit/a420eb6) to see why a job got a low score.
+I wrote a second recipe, for shaping my resume to fit a job. This one has a tasting step.
 
-## When not to
+Before that, Mini Muse had saved "resumes" that were mostly blanks waiting to be filled in. So now
+each one gets checked before I see it. Is it a whole resume? Are there any dates in it that I never
+wrote? If something's off, it gets one more try. If it's still wrong, it tells me so and doesn't save
+it.
 
-Keep separate tools while you're still learning what the steps are. Watch a few real runs first.
-When you see the same order every time, and the same mistakes, it's ready to become a workflow.
+## Don't write it down too soon
+
+If you've never made the soup, you can't write the recipe. Let your helper try the job a few times
+and watch. When you see the same steps each time, and the same mistakes, you're ready.

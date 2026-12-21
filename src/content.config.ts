@@ -22,7 +22,7 @@ const notes = defineCollection({
     course: z.string().optional(), // id of a course in src/content/courses
     // Subpages live in a folder named after their parent note (mini-muse/routing.md).
     order: z.number().default(99), // position among the parent's subpages
-    steps: z.array(step).default([]), // shown as "Build it yourself" after the text
+    steps: z.array(step).default([]), // shown as "Try it yourself" after the text
     stepsFrom: z.string().optional(), // show Week 1 of this course's steps instead, so they stay in sync
   }),
 });

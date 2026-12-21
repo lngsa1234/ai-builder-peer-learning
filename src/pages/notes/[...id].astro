@@ -30,6 +30,7 @@ const steps = course ? (course.data.weeks[0]?.steps ?? []) : note.data.steps;
       {note.data.updated && <> · updated {formatDate(note.data.updated)}</>}
       {note.data.tags.map((t) => <a class="tag" href={url(`/tags/${t}/`)}>#{t}</a>)}
     </p>
+    <Content />
     {!parent && pages.length > 0 && (
       <section class="subpages">
         <h2>Pages in this note</h2>
@@ -45,12 +46,11 @@ const steps = course ? (course.data.weeks[0]?.steps ?? []) : note.data.steps;
         </ol>
       </section>
     )}
-    <Content />
   </article>
 
   {steps.length > 0 && (
     <section class="note-steps">
-      <h2>{course ? 'The prompts' : 'Build it yourself'}</h2>
+      <h2>{course ? 'The prompts' : 'Try it yourself'}</h2>
       <Steps steps={steps} />
     </section>
   )}
