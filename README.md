@@ -25,6 +25,11 @@ My notes on AI and agent engineering, built with [Astro](https://astro.build) an
 You can also do this straight from github.com: open `src/content/notes/`, click
 **Add file → Create new file**, paste the template, and commit.
 
+To split a long note into subpages, make a folder: `mini-muse/index.md` is the main note and
+`mini-muse/<page>.md` are its subpages, sorted by `order`. The main note lists them for you, and each
+subpage gets previous and next links. Any note can also have `steps` (title, description, prompt),
+shown at the end with a copy button.
+
 Images: put them in `public/images/` and reference them as `/ai-builder-peer-learning/images/name.png`,
 or keep them next to the note and use a relative path (`./diagram.png`).
 

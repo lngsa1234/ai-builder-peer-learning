@@ -1,0 +1,48 @@
+---
+// Numbered hands-on steps, each with an optional copyable prompt.
+interface Step { title: string; description?: string; prompt?: string; examples: string[] }
+interface Props { steps: Step[] }
+const { steps } = Astro.props;
+---
+<ol class="steps">
+  {steps.map((step, n) => (
+    <li>
+      <span class="step-num" aria-hidden="true">{n + 1}</span>
+      <div class="step-body">
+        <h4>{step.title}</h4>
+        {step.description && <p>{step.description}</p>}
+        {step.examples.length > 0 && <ul class="step-examples">{step.examples.map((e) => <li>{e}</li>)}</ul>}
+        {step.prompt && (
+          <div class="prompt">
+            <button type="button" class="prompt-copy" aria-label={`Copy prompt: ${step.title}`}>Copy</button>
+            <details>
+              <summary>Prompt</summary>
+              <pre tabindex="0">{step.prompt.trim()}</pre>
+            </details>
+          </div>
+        )}
+      </div>
+    </li>
+  ))}
+</ol>
+
+<script>
+  // Copy a step's prompt to the clipboard.
+  document.querySelectorAll<HTMLButtonElement>('.prompt-copy').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const box = btn.closest('.prompt');
+      const pre = box?.querySelector('pre');
+      if (!box || !pre) return;
+      try {
+        await navigator.clipboard.writeText(pre.textContent ?? '');
+        btn.textContent = 'Copied';
+      } catch {
+        // Clipboard blocked: open and select the text so it can be copied by hand.
+        box.querySelector('details')!.open = true;
+        getSelection()?.selectAllChildren(pre);
+        btn.textContent = 'Press Ctrl/⌘+C';
+      }
+      setTimeout(() => (btn.textContent = 'Copy'), 2000);
+    });
+  });
+</script>

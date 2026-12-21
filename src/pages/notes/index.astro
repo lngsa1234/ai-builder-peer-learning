@@ -1,8 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
 import NoteList from '../../components/NoteList.astro';
-import { getNotes } from '../../utils';
-const notes = await getNotes();
+import { getTopNotes } from '../../utils';
+const notes = await getTopNotes();
 ---
 <Base title="Notes">
   <h1>Notes</h1>
