@@ -27,5 +27,6 @@ That's what the next two months were. Every time Mini Muse got something wrong, 
 You can still see each change in the
 [project's history](https://github.com/lngsa1234/mini-muse-mvp/commits/main).
 
-This is that story, in six parts. You don't need to know how to code to follow it. If you'd like to
+This is that story, in eight parts. Most of it has happened. One part, about doing many things at
+once, is still a plan. You don't need to know how to code to follow it. If you'd like to
 build your own helper, each part ends with something you can copy and try.

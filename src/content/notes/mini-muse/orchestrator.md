@@ -2,7 +2,7 @@
 title: "Why we need an orchestrator: someone has to run the show"
 description: "My helper was good at deciding what to do next. It wasn't good at waiting, checking, or knowing when to finish."
 date: 2026-12-21
-order: 5
+order: 6
 tags: [agents, mini-muse]
 steps:
   - title: "Put someone in charge"
@@ -65,3 +65,5 @@ helper is a wish. A rule held by the stage manager is a promise.
 Some people use the word for something bigger: one AI in charge of a team of other AIs. Mini Muse
 doesn't have a team. It's one helper, a few good recipes, and someone behind the curtain. So far,
 that's been enough.
+
+But what happens when I want to ask for three things at once? That's the next part.

@@ -2,7 +2,7 @@
 title: "The browser extension: filling in job applications"
 description: "How my helper learned to fill in application forms, what it got wrong, and why it still can't press Submit without me."
 date: 2026-12-21
-order: 6
+order: 8
 tags: [agents, mini-muse]
 steps:
   - title: "Let your helper see the page"
