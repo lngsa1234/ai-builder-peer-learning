@@ -1,7 +1,8 @@
 ---
 title: "When you need a rule-based router: the trouble with \"yes\""
-description: "Sometimes a helper needs a few simple rules about where to go. Too many rules bring trouble of their own."
+description: "A few simple rules can send a request to the right place, and to the right-priced helper. Too many bring trouble of their own."
 date: 2026-12-21
+updated: 2026-12-22
 order: 3
 tags: [agents, mini-muse]
 steps:
@@ -19,6 +20,20 @@ steps:
       decide for itself. A rule must never send, submit, or delete anything.
 
       Then try a few similar messages, and show me the rule doesn't catch the wrong ones.
+  - title: "Spend less"
+    prompt: |
+      I want my helper to cost less without getting worse.
+
+      First, show me what I spend: for each request, which AI model was used, what for,
+      and about how much it cost. Look up today's prices and tell me where you found them.
+
+      Then use the cheaper model for everyday jobs, and the stronger one when a mistake
+      would really cost me, like writing my resume. If a job doesn't need AI, like sorting
+      a list, don't use it. Keep these choices in one place where I can change them.
+      Let me set a daily limit, and tell me before you go over it.
+
+      Run the same ten requests the old way and the new way, and show me the cost and
+      the answers side by side.
 ---
 
 One day in November, Mini Muse asked me if I'd like to start by finding places to look for jobs.
@@ -74,5 +89,35 @@ So I [did something different](https://github.com/lngsa1234/mini-muse-mvp/commit
 Mini Muse itself how to fill in an application, so it could do it however I asked. The rules became a
 shortcut, not the only door.
 
-So when do you need rules? When something must always go the same way, and you've watched it go wrong
-more than once. Start with none. Add one when you have a story like these to tell.
+## Who should do this job?
+
+The front desk can answer a second question too. Not only **where** a request should go, but **who**
+should handle it.
+
+You wouldn't ask a surgeon to put on a bandage. They'd do it very well, but it would cost a lot, and
+the nurse down the hall is just as good at bandages.
+
+AI models are like that. Some are quick and cheap. Others think harder and cost more. And you pay
+each time your helper stops to think, which it does again after every step.
+
+So Mini Muse has two: a fast one for everyday things, and a stronger one. Jotting down something I
+said about myself goes to the fast one. Writing my resume for a job goes to the stronger one.
+
+What decides it isn't "how hard is this?" It's "what happens if it's a little bit wrong?" If a small
+note comes out clumsy, I shrug. If my resume does, I might lose the interview.
+
+The best saving is not to think at all. When Mini Muse searches for jobs, plain old sorting throws
+out the ones that clearly don't fit before any AI reads them. It's how you go through the mail: the
+flyers go in the bin on the way in, and then you sit down with the letters.
+
+There's more I'd like to do. These choices are written down ahead of time, so Mini Muse can't look at
+a new question and decide how much thinking it deserves. It has no daily spending limit yet either.
+And I'd be careful with both, because a cheap answer that's wrong isn't cheap. You pay again to fix
+it.
+
+## So when do you need rules?
+
+When something must always go the same way, and you've watched it go wrong more than once. Or when
+you look at the bill and see an expert doing a simple job.
+
+Start with none. Add one when you have a story like these to tell.

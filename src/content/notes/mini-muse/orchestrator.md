@@ -1,8 +1,9 @@
 ---
 title: "Why we need an orchestrator: someone has to run the show"
-description: "My helper was good at deciding what to do next. It wasn't good at waiting, checking, or knowing when to finish."
+description: "My helper was good at deciding what to do next. It still needed someone to make it wait, check its work, and one day juggle several tasks."
 date: 2026-12-21
-order: 6
+updated: 2026-12-22
+order: 5
 tags: [agents, mini-muse]
 steps:
   - title: "Put someone in charge"
@@ -19,6 +20,23 @@ steps:
 
       These must be real rules in the app, not just instructions to the helper.
       Then show me what happens when I say yes, when I say no, and when I don't answer.
+  - title: "Handle several tasks"
+    description: "Try this only once a single task works well."
+    prompt: |
+      I want to give my helper several tasks at once.
+
+      First, make a task list I can see: waiting, working, needs me, done, or failed.
+      It should still be there after I close the page. I can stop one task without
+      stopping the others.
+
+      Then let two tasks run at the same time:
+      - Two tasks must never change the same thing at once. One waits.
+      - If a task needs another one's result, or my answer, it waits. The rest carry on.
+      - If one fails, the others keep going.
+      - When you ask for my yes, say which task it's for.
+
+      At the end, give me one short summary of everything.
+      Test it with three pretend tasks, and make one of them fail on purpose.
 ---
 
 After a job application went out, Mini Muse told me the good news: it was successfully submitted!
@@ -60,10 +78,36 @@ I tried. I wrote, "Never say something is done if it isn't." Most of the time, i
 But "most of the time" isn't good enough when an application has my name on it. A reminder to the
 helper is a wish. A rule held by the stage manager is a promise.
 
-## Do you need a whole cast?
+## What about many tasks at once?
 
-Some people use the word for something bigger: one AI in charge of a team of other AIs. Mini Muse
-doesn't have a team. It's one helper, a few good recipes, and someone behind the curtain. So far,
-that's been enough.
+"Find me some jobs. Oh, and check if that company wrote back. And what's on my calendar on Friday?"
 
-But what happens when I want to ask for three things at once? That's the next part.
+That's how people talk. But if I ask Mini Muse for something while it's busy, it tells me it's still
+working on another message. When you're teaching someone to carry one plate, you don't hand them
+three.
+
+So this part hasn't happened yet. It's the plan.
+
+It would give the stage manager a bigger job: several small plays, all on the same night. For each
+new task, they'd ask a few simple questions.
+
+**Can these happen together?** Looking for jobs and checking my calendar can. They don't get in each
+other's way. Mini Muse already does a little of this inside one job, when it
+[reads several job postings at the same time](https://github.com/lngsa1234/mini-muse-mvp/commit/affeea2).
+
+**Does one have to wait?** You can't fit a resume to a job you haven't found yet. And if two people
+edit the same letter at once, somebody's changes get lost.
+
+**What if one gets stuck?** Say a task needs my yes, and I'm out for a walk. That one waits. The
+others carry on. When I come back, there's one clear question for me, and it says which task it's
+about.
+
+**What do I hear at the end?** Not three long reports. Just what a good assistant would tell me at
+the door: "I found four jobs you might like. The company hasn't written back. Friday is free after
+two."
+
+Some people build this with a whole team: one AI in charge of several others. I wouldn't start
+there. More helpers means more to watch, more to pay for, and more ways to go wrong.
+
+I'd start with something dull: a list. What did I ask for, and where is each thing now? Until that
+list is right, nobody gets a second plate.

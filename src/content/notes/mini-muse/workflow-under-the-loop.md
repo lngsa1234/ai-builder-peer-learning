@@ -2,7 +2,7 @@
 title: "A workflow under the agent loop: give it the recipe"
 description: "I kept explaining how to search for jobs. Then I wrote the recipe down once and let my helper choose the dish."
 date: 2026-12-21
-order: 5
+order: 4
 tags: [agents, mini-muse]
 steps:
   - title: "Turn a routine into a recipe"
