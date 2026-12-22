@@ -1,7 +1,8 @@
 ---
-import { render } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import { getNotes, url, formatDate } from '../../utils';
+import Steps from '../../components/Steps.astro';
+import { getNotes, getSubpages, isSubpage, url, formatDate } from '../../utils';
 
 export async function getStaticPaths() {
   const notes = await getNotes();
@@ -9,8 +10,19 @@ export async function getStaticPaths() {
 }
 const { note } = Astro.props;
 const { Content } = await render(note);
+
+const parentId = note.id.split('/')[0];
+const parent = isSubpage(note) ? (await getNotes()).find((n) => n.id === parentId) : undefined;
+const pages = await getSubpages(parentId);
+const at = pages.findIndex((p) => p.id === note.id);
+const prev = at > 0 ? pages[at - 1] : undefined;
+const next = at >= 0 ? pages[at + 1] : undefined;
+
+const course = note.data.stepsFrom && (await getCollection('courses')).find((c) => c.id === note.data.stepsFrom);
+const steps = course ? (course.data.weeks[0]?.steps ?? []) : note.data.steps;
 ---
-<Base title={note.data.title} description={note.data.description}>
+<Base title={parent ? `${note.data.title} · ${parent.data.title}` : note.data.title} description={note.data.description}>
+  {parent && <a class="note-parent" href={url(`/notes/${parent.id}/`)}>← {parent.data.title}</a>}
   <article class="prose">
     <h1>{note.data.title}</h1>
     <p class="meta">
@@ -19,5 +31,34 @@ const { Content } = await render(note);
       {note.data.tags.map((t) => <a class="tag" href={url(`/tags/${t}/`)}>#{t}</a>)}
     </p>
     <Content />
+    {!parent && pages.length > 0 && (
+      <section class="subpages">
+        <h2>Pages in this note</h2>
+        <ol class="lessons">
+          {pages.map((p, i) => (
+            <li>
+              <a href={url(`/notes/${p.id}/`)}>
+                <span class="n">{i + 1}</span>
+                <span class="t">{p.data.title}<small>{p.data.description}</small></span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
+    )}
   </article>
+
+  {steps.length > 0 && (
+    <section class="note-steps">
+      <h2>{course ? 'The prompts' : 'Try it yourself'}</h2>
+      <Steps steps={steps} />
+    </section>
+  )}
+
+  {(prev || next) && (
+    <nav class="note-pager" aria-label="Pages in this note">
+      {prev && <a href={url(`/notes/${prev.id}/`)}><small>← Previous</small>{prev.data.title}</a>}
+      {next && <a class="next" href={url(`/notes/${next.id}/`)}><small>Next →</small>{next.data.title}</a>}
+    </nav>
+  )}
 </Base>

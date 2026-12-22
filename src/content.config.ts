@@ -2,6 +2,14 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
+// A hands-on step. It can carry a copyable prompt for a coding agent.
+const step = z.object({
+  title: z.string(),
+  description: z.string().optional(),
+  prompt: z.string().optional(),
+  examples: z.array(z.string()).default([]), // things to try or ask
+});
+
 const notes = defineCollection({
   loader: glob({ base: './src/content/notes', pattern: '**/*.{md,mdx}' }),
   schema: z.object({
@@ -12,6 +20,10 @@ const notes = defineCollection({
     tags: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
     course: z.string().optional(), // id of a course in src/content/courses
+    // Subpages live in a folder named after their parent note (mini-muse/routing.md).
+    order: z.number().default(99), // position among the parent's subpages
+    steps: z.array(step).default([]), // shown as "Try it yourself" after the text
+    stepsFrom: z.string().optional(), // show Week 1 of this course's steps instead, so they stay in sync
   }),
 });
 
@@ -34,18 +46,9 @@ const courses = defineCollection({
           kind: z.enum(['week', 'final']).default('week'), // 'final' = final assignment card
           tasks: z.array(z.string()).default([]), // assignment steps
           goal: z.string().optional(),
-          // Hands-on steps, in order. A step can carry a copyable prompt for a coding agent.
+          // Hands-on steps, in order
           stepsIntro: z.string().optional(),
-          steps: z
-            .array(
-              z.object({
-                title: z.string(),
-                description: z.string().optional(),
-                prompt: z.string().optional(),
-                examples: z.array(z.string()).default([]), // things to try or ask
-              }),
-            )
-            .default([]),
+          steps: z.array(step).default([]),
           video: z.object({ title: z.string(), url: z.string().url(), source: z.string().optional() }).optional(),
           // Extra videos for the week (YouTube links are embedded)
           videos: z.array(z.object({ title: z.string(), url: z.string().url(), source: z.string().optional() })).default([]),

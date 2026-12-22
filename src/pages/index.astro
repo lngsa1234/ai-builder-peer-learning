@@ -2,8 +2,8 @@
 import Base from '../layouts/Base.astro';
 import NoteList from '../components/NoteList.astro';
 import { SITE_DESCRIPTION } from '../consts';
-import { getNotes, url } from '../utils';
-const latest = (await getNotes()).slice(0, 5);
+import { getTopNotes, url } from '../utils';
+const latest = (await getTopNotes()).slice(0, 5);
 ---
 <Base>
   <section class="hero">
