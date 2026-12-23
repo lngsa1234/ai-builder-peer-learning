@@ -35,11 +35,12 @@ weeks:
           Put my Mini Muse project on GitHub and publish it with Vercel.
 
           1. Check that .env and other secrets are not in any commit.
-          2. Create a private GitHub repository called mini-muse and push the code.
-          3. Walk me through importing the repository in Vercel, one click at a time.
-          4. Tell me which environment variables to add in Vercel. I will enter the
+          2. Lock the whole site, pages and API, behind a passphrase that I set as APP_ACCESS_KEY.
+          3. Create a private GitHub repository called mini-muse and push the code.
+          4. Walk me through importing the repository in Vercel, one click at a time.
+          5. Tell me which environment variables to add in Vercel. I will enter the
              values myself.
-          5. After it deploys, help me check that the live site asks for the passphrase
+          6. After it deploys, help me check that the live site asks for the passphrase
              and that chat works.
 
           If you need me to sign in or click something, stop and tell me exactly what to do.
