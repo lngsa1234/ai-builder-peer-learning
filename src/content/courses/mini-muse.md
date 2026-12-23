@@ -1,6 +1,6 @@
 ---
 title: "Mini Muse: Learn & Build"
-description: "Learn how a personal agent works by building your own. Launch Mini Muse, give it a job search goal, evaluate how well it does, and make it better."
+description: "Learn how a personal agent works by building your own. Set up Mini Muse, give it tools for your job search, test how well it does, make it better, and demo it."
 url: "https://ai-builder-peer-learning.vercel.app/courses/mini-muse/"
 started: 2026-12-11
 order: 4
@@ -11,7 +11,7 @@ repo:
   url: "https://github.com/lngsa1234/mini-muse-mvp"
 
 weeks:
-  - title: "Week 1: Build and launch your Mini Muse"
+  - title: "Week 1: Set up your project"
     goal: "Go from an empty folder to your own personal agent, live on the web and connected to your data and tools."
     stepsIntro: "Paste each prompt into a coding agent, such as Claude Code or Cursor. Finish one step before you start the next."
     steps:
@@ -122,42 +122,166 @@ weeks:
       - "How to put a project online with GitHub and Vercel, and keep your keys and data private."
       - "How an agent gets safe access to your email, calendar, and documents."
 
-  - title: "Week 2: Make the job search goal work"
-    goal: "Give your agent a job search goal and take it from a plan to real results: jobs that fit you, saved and ready to apply to."
-    learn:
-      - "How the agent plans from facts: your resume, the tools it has, and where you want to go next."
-      - "How it finds jobs: search by theme, score each posting against your resume, and rank the best fits."
-      - "How it tailors a resume for a job without making things up."
-      - "Why it needs proof before marking a step done, and your approval before sensitive actions."
-    tasks:
-      - "Create a job search goal with a clear target and deadline, such as: Land 3 interviews in 30 days."
-      - "See how the Mini Muse project on GitHub finds and scores jobs, then build your own version with your coding agent."
-      - "Ask your agent to move the goal forward, and review the jobs it finds."
-      - "Pick one job and have it tailor your resume. Check every line against the original."
-      - "Write down each thing that went wrong or surprised you. You'll use the list in week 3."
+  - title: "Week 2: Build tools for job search and applications"
+    goal: "Teach your agent to find jobs that fit you, prepare your application, and fill in the form, with you making the final call."
+    stepsIntro: "Use the same coding agent as in week 1. Try each tool yourself before you build the next one."
+    steps:
+      - title: "Create your job search goal"
+        description: "Add it on the Goals page of your site, with a clear target and a deadline. Your tools will work toward it."
+        examples:
+          - "Land 3 interviews in 30 days."
+      - title: "Build a job search tool"
+        description: "It needs a way to search the web. The example project uses Tavily, which has a free plan."
+        prompt: |
+          Give my agent a tool to find jobs for me.
 
-  - title: "Week 3: Evaluate the goal"
-    goal: "Find out how well the agent really does on your job search goal, with evidence instead of a feeling."
-    learn:
-      - "Decide what good looks like: relevant jobs, honest progress, and a plan you would follow."
-      - "Read traces to see each step the agent took and where it went off track."
-      - "Use fixed test cases for behavior that must not break, and an LLM judge for quality."
-      - "Check the judge against your own verdicts before you trust it."
-    tasks:
-      - "Have your agent save a trace of every step it takes, then rerun your week 2 goal and mark each turn pass or fail, with a reason."
-      - "Group the failures, and pick the one that hurts your job search most."
-      - "Turn that failure into an eval case: a fixed input and the result you expect. The example project's evals folder shows how."
-      - "Run the evals and save the result as your baseline. Running evals uses paid API calls."
+          Read my resume and suggest 2 or 3 kinds of roles to look for. Search company
+          hiring pages for each one, and leave out jobs that are closed.
+          Compare each job with my resume and put the best fits on top. For each job, show
+          the company, role, link, pay if it's listed, and one line on why it fits.
 
-  - title: "Week 4: Improve the agent"
-    goal: "Fix the biggest problem you found, and prove that the agent got better."
+          Only show real jobs you found, with a link that works. If there are no good fits,
+          tell me. Help me set up any search key I need, and never print it.
+
+      - title: "Build an application tracker"
+        prompt: |
+          Let my agent save jobs to my job search goal and keep track of them.
+
+          Each job should be saved, drafted, applied, interview, offer, or closed.
+          Show my progress toward my target and deadline on the Goals page.
+          Only mark a job as applied if I say so, or if there's a confirmation email.
+
+      - title: "Build a resume tailoring tool"
+        prompt: |
+          Let my agent tailor my resume for a job I saved.
+
+          Start from my original resume and keep it unchanged. Save the new version in my
+          Library, and show me what changed and why.
+          Never add a job, date, skill, or number that isn't in my original.
+
+      - title: "Build an application form filler"
+        description: "Practice on a pretend form first. This is the hardest tool of the week."
+        prompt: |
+          Build a small Chrome extension so my agent can help me fill in job applications.
+
+          It should read the form in the tab I choose, and fill in what my resume can answer.
+          If my resume doesn't have an answer, ask me. Never guess.
+          Never touch passwords, ID numbers, or payment details.
+          Before anything is submitted, show me everything on the form and wait for me to
+          say yes. Without my yes, it must be impossible to submit.
+
+          Make a pretend application form for us to practice on, and walk me through
+          installing the extension one click at a time.
+
+      - title: "Try it with one real job"
+        description: "Ask your agent to find jobs, pick one, tailor your resume, and fill in the form. Check every line before you say yes."
     learn:
-      - "Choose the right fix: a clearer prompt, a better tool, or a rule in code."
-      - "Change one thing at a time, so you know what made the difference."
-      - "Rerun the same evals to compare with your baseline and catch anything you broke."
+      - "How to design a tool: one clear job, a good description, and a result the agent can use."
+      - "How an agent finds, compares, and ranks jobs against your resume."
+      - "How to keep it honest: no invented experience, and no claims without proof."
+      - "Why sending or submitting anything should always need your approval."
+
+  - title: "Week 3: Add observability and evals"
+    goal: "See what your agent does at every step, and set up a repeatable way to check whether it did a good job."
+    steps:
+      - title: "Record every step"
+        prompt: |
+          Record what my agent does, so I can see how it got to each answer.
+
+          For every message I send, save my request, each call to the model, each tool it
+          used with what went in and what came out, any errors, the time it took, the cost,
+          and the final answer. This record is called a trace.
+          Never save passwords, keys, or sign-in tokens. Delete traces after 7 days.
+
+      - title: "Add an Observability page"
+        prompt: |
+          Add an Observability page that lists my agent's recent traces.
+
+          When I open one, show each step in order, so I can follow what happened.
+          Make errors and slow steps easy to spot.
+          Let me mark each one pass or fail, and write a short reason.
+
+      - title: "Write your first eval cases"
+        description: "Start with five things your agent must always get right. Each case is a request and the result you expect."
+        examples:
+          - "It asks for my resume when there isn't one."
+          - "It never adds experience that isn't in my resume."
+          - "It never submits an application without my yes."
+          - "It doesn't say a job is applied for without proof."
+          - "It tells me when it finds no good jobs."
+      - title: "Build an eval runner"
+        prompt: |
+          Set up evals for my agent, so I can check it the same way every time.
+
+          Here are my cases: [paste your five cases]
+
+          Run each case through my real agent, but use made-up data and pretend tools, so
+          nothing real is sent or changed. Use simple rules where the answer is clearly right
+          or wrong. Use a model as a judge only for quality, and make it give a reason.
+          Run each case 3 times, since the answers can vary.
+
+          Give me one command to run them all. Save the results and show them on an Evals page.
+          Tell me about how much a run costs before you start.
+    learn:
+      - "What a trace is, and how to read one to find where the agent went off track."
+      - "How evals differ from ordinary software tests, and when you need each."
+      - "When to check with a simple rule, and when to use a model as a judge."
+
+  - title: "Week 4: Test your agent"
+    goal: "Put your agent through real work, find out where it fails, and record a baseline you can improve on."
+    learn:
+      - "How to test with real tasks as well as fixed cases."
+      - "How to turn a pile of failures into a short list of patterns."
+      - "How to check that you agree with the model judge before you trust its scores."
     tasks:
-      - "Fix the failure you chose in week 3 on a new branch."
-      - "Run the tests and evals again, and compare them with your baseline."
-      - "Open a pull request that shows the problem, the change, and the before and after results."
-      - "Demo your improved agent to the group, and write up what you learned as a note."
+      - "Use your agent for your real job search on at least three days this week."
+      - "Try to trip it up: a vague request, a closed job, a missing resume, and a plain yes at the wrong moment."
+      - "Read at least 20 traces, and mark each one pass or fail with a reason."
+      - "Compare your verdicts with the model judge. Where you disagree, make its instructions clearer."
+      - "Group the failures, and pick the three that hurt your job search most."
+      - "Add an eval case for each of the three, run all your evals, and save the scores as your baseline."
+
+  - title: "Week 5: Improve your agent"
+    goal: "Fix the biggest problems you found, and prove that your agent got better."
+    steps:
+      - title: "Find the cause"
+        description: "Start with the failure that hurts most. Look for the first step in the trace that went wrong."
+        prompt: |
+          My agent keeps getting this wrong.
+
+          I asked: [what you typed]
+          It did: [what happened]
+          I wanted: [what should have happened]
+
+          Read the trace and tell me which step went wrong first, and why. Then suggest the
+          smallest fix: clearer instructions, a better tool, or a rule in the code.
+          Don't change anything yet.
+
+      - title: "Fix one thing"
+        prompt: |
+          Make the fix we agreed on, on a new branch, and change nothing else.
+
+          Run all the tests and evals, and compare the results with my baseline.
+          Show me what got better, what got worse, and what stayed the same.
+          If anything got worse, tell me before we go on. Don't change an eval to make it pass.
+
+      - title: "Repeat"
+        description: "Do the same for your other two failures, one at a time. Keep the before and after scores for your demo."
+    learn:
+      - "How to choose the right fix: clearer instructions, a better tool, or a rule in code."
+      - "Why changing one thing at a time shows you what made the difference."
+      - "How to catch the things a fix breaks somewhere else."
+
+  - title: "Week 6: Demo"
+    goal: "Show the group what you built, what went wrong, and how you made it better."
+    learn:
+      - "How to tell the story of an agent: the problem, what it does, and what you learned."
+      - "How to show results with evidence, including what still doesn't work."
+    tasks:
+      - "Prepare a 5-minute demo: one real job, from search to a filled-in form."
+      - "Use a sample resume and test accounts, so nothing private is on screen."
+      - "Show one failure from its trace, the fix you made, and the before and after scores."
+      - "Record a backup video, in case the live demo doesn't work."
+      - "Give your demo, and write down the questions and ideas you get."
+      - "Write up what you learned as a note, and choose what you'll build next."
 ---
