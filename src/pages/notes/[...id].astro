@@ -3,6 +3,7 @@ import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Steps from '../../components/Steps.astro';
 import { getNotes, getSubpages, isSubpage, url, formatDate } from '../../utils';
+import { EDIT_URL } from '../../consts';
 
 export async function getStaticPaths() {
   const notes = await getNotes();
@@ -29,6 +30,7 @@ const steps = course ? (course.data.weeks[0]?.steps ?? []) : note.data.steps;
       <time datetime={note.data.date.toISOString()}>{formatDate(note.data.date)}</time>
       {note.data.updated && <> · updated {formatDate(note.data.updated)}</>}
       {note.data.tags.map((t) => <a class="tag" href={url(`/tags/${t}/`)}>#{t}</a>)}
+      {note.filePath && <a class="edit-link" href={`${EDIT_URL}/${note.filePath}`} target="_blank" rel="noopener">✎ Edit this note</a>}
     </p>
     <Content />
     {!parent && pages.length > 0 && (
@@ -52,6 +54,9 @@ const steps = course ? (course.data.weeks[0]?.steps ?? []) : note.data.steps;
     <section class="note-steps">
       <h2>{course ? 'The prompts' : 'Try it yourself'}</h2>
       <Steps steps={steps} />
+      {course && course.filePath && (
+        <p class="meta"><a class="edit-link" href={`${EDIT_URL}/${course.filePath}`} target="_blank" rel="noopener">✎ Edit these prompts</a></p>
+      )}
     </section>
   )}
 
