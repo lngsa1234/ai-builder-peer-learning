@@ -114,6 +114,7 @@ main.wide { max-width: 56rem; }
 
 /* Article prose */
 .meta { color: var(--muted); font-size: 0.9rem; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.edit-link { margin-left: auto; font-weight: 500; }
 .tag { margin-right: 0.5rem; }
 .prose pre { padding: 1rem 1.25rem; border-radius: 12px; overflow-x: auto; font-size: 0.875rem; }
 .prose :not(pre) > code { background: var(--surface-2); padding: 0.12em 0.4em; border-radius: 6px; font-size: 0.88em; }

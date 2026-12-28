@@ -25,6 +25,10 @@ My notes on AI and agent engineering, built with [Astro](https://astro.build) an
 You can also do this straight from github.com: open `src/content/notes/`, click
 **Add file → Create new file**, paste the template, and commit.
 
+To change an existing note, open it on the live site and click **Edit this note**. GitHub opens the
+file in its editor; choose **Commit changes** and the site updates in about a minute. Only people
+with write access to this repo can save directly.
+
 To split a long note into subpages, make a folder: `mini-muse/index.md` is the main note and
 `mini-muse/<page>.md` are its subpages, sorted by `order`. The main note lists them for you, and each
 subpage gets previous and next links. Any note can also have `steps` (title, description, prompt),
